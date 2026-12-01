@@ -1,0 +1,1088 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tableau de bord — AgroEconum</title>
+<meta name="description" content="Tableau de bord scientométrique de la collection HAL Agroécologie et numérique (Inria DataLake, PEPR AgroEcoNum).">
+<style>@import url("https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap");
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --font: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --r: 10px;
+  --r-sm: 6px;
+  --ramp-1: #126c81;
+  --ramp-2: #1f8098;
+  --ramp-3: #2b92a9;
+  --ramp-4: #3e9fb5;
+  --ramp-5: #5fb3c6;
+  --ramp-6: #7fc4d4;
+  --ramp-7: #a0d5e1;
+  --ramp-8: #c2e5ee;
+  --brand: #3e9fb5;
+  --brand-dark: #96d3ed;
+}
+
+[data-theme="light"] {
+  --bg: #f4f5f6;
+  --panel: #ffffff;
+  --panel-2: #fafbfb;
+  --ink: #191c1e;
+  --ink-2: #3d4649;
+  --muted: #5f6a6f;
+  --faint: #8b979b;
+  --line: #e3e7e9;
+  --line-2: #cfd6d9;
+  --accent: var(--brand);
+  --accent-2: #126c81;
+  --accent-soft: #eaf4f7;
+  --on-accent: #ffffff;
+  --grid: #eef1f2;
+  --shadow: 0 1px 2px rgba(16, 32, 38, 0.04), 0 8px 24px rgba(16, 32, 38, 0.04);
+}
+
+[data-theme="dark"] {
+  --bg: #0e1416;
+  --panel: #141b1e;
+  --panel-2: #182124;
+  --ink: #eaf0f1;
+  --ink-2: #c3cfd2;
+  --muted: #93a2a7;
+  --faint: #6d7c81;
+  --line: #243033;
+  --line-2: #33434a;
+  --accent: var(--brand-dark);
+  --accent-2: #3e9fb5;
+  --accent-soft: #17272c;
+  --on-accent: #0e1416;
+  --grid: #1d2729;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 12px 30px rgba(0, 0, 0, 0.3);
+}
+
+html { -webkit-text-size-adjust: 100%; }
+body {
+  font: 400 15px/1.55 var(--font);
+  background: var(--bg);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  min-height: 100vh;
+}
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+[hidden] { display: none !important; }
+button, input, select { font: inherit; color: inherit; }
+h1, h2, h3, h4 { font-weight: 600; letter-spacing: -0.03em; line-height: 1.1; text-wrap: balance; }
+
+/* ---------- top bar ---------- */
+.topbar {
+  position: sticky; top: 0; z-index: 40;
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  height: 56px; padding: 0 20px;
+  background: color-mix(in srgb, var(--panel) 88%, transparent);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--line);
+}
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 13.5px; letter-spacing: 0.02em; min-width: 0; }
+.brand .mark { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); flex: none; box-shadow: 0 0 0 3px var(--accent-soft); }
+.brand .sub { font-weight: 400; color: var(--muted); font-size: 12.5px; letter-spacing: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.topbar-right { display: flex; align-items: center; gap: 10px; }
+
+.seg { display: inline-flex; padding: 3px; gap: 2px; background: var(--panel-2); border: 1px solid var(--line); border-radius: 999px; }
+.seg button {
+  padding: 5px 13px; border: 0; border-radius: 999px; background: transparent;
+  font-size: 12px; font-weight: 500; color: var(--muted); cursor: pointer; white-space: nowrap;
+  transition: background .18s ease, color .18s ease;
+}
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+.seg button:hover:not([aria-pressed="true"]) { color: var(--ink); }
+
+.pill {
+  font-size: 12px; font-variant-numeric: tabular-nums; color: var(--muted);
+  border: 1px solid var(--line); border-radius: 999px; padding: 5px 11px; background: var(--panel-2); white-space: nowrap;
+}
+.pill b { color: var(--ink); font-weight: 600; }
+
+.icon-btn {
+  width: 34px; height: 34px; display: grid; place-items: center; flex: none;
+  border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--panel-2);
+  color: var(--ink-2); cursor: pointer; transition: background .18s ease, color .18s ease, border-color .18s ease;
+}
+.icon-btn:hover { color: var(--ink); border-color: var(--line-2); }
+.icon-btn svg { width: 16px; height: 16px; }
+.only-mobile { display: none; }
+
+/* ---------- shell ---------- */
+.shell { display: grid; grid-template-columns: 244px minmax(0, 1fr); align-items: start; }
+
+/* ---------- filters ---------- */
+.filters {
+  position: sticky; top: 56px; align-self: start;
+  height: calc(100vh - 56px); overflow-y: auto; overscroll-behavior: contain;
+  padding: 18px 14px 28px 20px;
+  border-right: 1px solid var(--line);
+  background: var(--panel);
+}
+.filters::-webkit-scrollbar { width: 6px; }
+.filters::-webkit-scrollbar-thumb { background: var(--line-2); border-radius: 3px; }
+.filters-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 14px; }
+.filters-head h2 { font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+.reset {
+  border: 0; background: none; padding: 0; font-size: 11.5px; color: var(--accent-2);
+  cursor: pointer; text-decoration: underline; text-underline-offset: 2px;
+}
+[data-theme="dark"] .reset { color: var(--accent); }
+.reset[disabled] { color: var(--faint); text-decoration: none; cursor: default; }
+
+.facet { border-top: 1px solid var(--line); padding: 12px 0 4px; }
+.facet:first-of-type { border-top: 0; padding-top: 0; }
+.facet-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%;
+  border: 0; background: none; padding: 0 0 8px; cursor: pointer; text-align: left;
+}
+.facet-name { font-size: 12px; font-weight: 600; letter-spacing: 0.01em; }
+.facet-meta { font-size: 11px; color: var(--faint); font-variant-numeric: tabular-nums; display: flex; align-items: center; gap: 6px; }
+.facet-meta .on { color: var(--accent); font-weight: 600; }
+.chev { width: 12px; height: 12px; stroke: var(--faint); fill: none; stroke-width: 2; transition: transform .18s ease; }
+.facet.collapsed .chev { transform: rotate(-90deg); }
+.facet.collapsed .facet-body { display: none; }
+.facet-body { display: grid; gap: 1px; padding-bottom: 6px; }
+
+.search { position: relative; margin-bottom: 6px; }
+.search input {
+  width: 100%; padding: 6px 8px 6px 26px; font-size: 12px;
+  border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--panel-2); color: var(--ink);
+}
+.search input::placeholder { color: var(--faint); }
+.search svg { position: absolute; left: 8px; top: 50%; transform: translateY(-50%); width: 12px; height: 12px; stroke: var(--faint); fill: none; stroke-width: 2; }
+
+.list { max-height: 216px; overflow-y: auto; padding-right: 2px; }
+.list::-webkit-scrollbar { width: 5px; }
+.list::-webkit-scrollbar-thumb { background: var(--line-2); border-radius: 3px; }
+.opt {
+  display: flex; align-items: center; gap: 8px; width: 100%;
+  padding: 4px 4px; border: 0; border-radius: 5px; background: none; cursor: pointer;
+  font-size: 12.5px; color: var(--ink-2); text-align: left; line-height: 1.35;
+}
+.opt:hover { background: var(--accent-soft); }
+.opt .box {
+  width: 14px; height: 14px; flex: none; border-radius: 3px; border: 1.5px solid var(--line-2);
+  display: grid; place-items: center; background: var(--panel);
+}
+.opt .box svg { width: 9px; height: 9px; stroke: var(--on-accent); fill: none; stroke-width: 3; opacity: 0; }
+.opt[aria-pressed="true"] .box { background: var(--accent); border-color: var(--accent); }
+.opt[aria-pressed="true"] .box svg { opacity: 1; }
+.opt[aria-pressed="true"] { color: var(--ink); font-weight: 500; }
+.opt .txt { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.opt .n { font-size: 11px; color: var(--faint); font-variant-numeric: tabular-nums; flex: none; }
+.opt[aria-pressed="true"] .n { color: var(--accent); }
+.empty-note { font-size: 11.5px; color: var(--faint); padding: 4px; }
+
+/* ---------- main ---------- */
+.main { min-width: 0; padding: 0 0 60px; }
+.view { display: grid; gap: 26px; padding: 22px clamp(16px, 3.2vw, 34px) 0; }
+
+.banner { display: block; width: 100%; height: auto; border-radius: var(--r); border: 1px solid var(--line); }
+
+.head { display: grid; gap: 12px; }
+.eyebrow {
+  font-size: 11px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted);
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+}
+.eyebrow::before { content: ""; width: 22px; height: 2px; background: var(--accent); border-radius: 2px; }
+.head h1 { font-size: clamp(30px, 4.4vw, 46px); letter-spacing: -0.04em; }
+.head h1 em { font-style: normal; color: var(--accent-2); }
+[data-theme="dark"] .head h1 em { color: var(--accent); }
+.lede { font-size: clamp(15px, 1.5vw, 17px); color: var(--ink-2); max-width: 68ch; }
+.lede b { font-weight: 600; color: var(--ink); }
+
+/* ---------- kpi ---------- */
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(124px, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; }
+.kpi { background: var(--panel); padding: 13px 14px 12px; display: grid; gap: 3px; align-content: start; }
+.kpi .k-label { font-size: 10.5px; letter-spacing: 0.09em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+.kpi .k-value { font-size: clamp(21px, 2.2vw, 27px); font-weight: 600; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.kpi .k-value small { font-size: 0.55em; font-weight: 500; color: var(--muted); letter-spacing: 0; margin-left: 1px; }
+.kpi .k-sub { font-size: 11px; color: var(--faint); }
+.kpi.accent .k-value { color: var(--accent-2); }
+[data-theme="dark"] .kpi.accent .k-value { color: var(--accent); }
+
+/* ---------- cards ---------- */
+.grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 16px; }
+.card {
+  grid-column: span 6; min-width: 0;
+  background: var(--panel); border: 1px solid var(--line); border-radius: var(--r);
+  padding: 16px 18px 18px; display: grid; gap: 14px; align-content: start;
+  box-shadow: var(--shadow);
+}
+.card.w4 { grid-column: span 4; }
+.card.w5 { grid-column: span 5; }
+.card.w7 { grid-column: span 7; }
+.card.w12 { grid-column: span 12; }
+.card-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.card-title { font-size: 13.5px; font-weight: 600; letter-spacing: -0.01em; }
+.card-sub { font-size: 11px; color: var(--faint); font-variant-numeric: tabular-nums; }
+.card-note { font-size: 11.5px; color: var(--muted); line-height: 1.45; }
+
+/* horizontal bars */
+.hbars { display: grid; gap: 9px; }
+.hbar { display: grid; grid-template-columns: 1fr auto; gap: 3px 10px; font-size: 12.5px; }
+.hbar .lbl { color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hbar .val { font-variant-numeric: tabular-nums; color: var(--muted); font-size: 11.5px; }
+.hbar .track { grid-column: 1 / -1; height: 6px; background: var(--grid); border-radius: 3px; overflow: hidden; }
+.hbar .fill { display: block; height: 100%; background: var(--accent); border-radius: 3px; transition: width .45s cubic-bezier(.2,.7,.3,1); }
+.hbar.top .lbl { font-weight: 600; color: var(--ink); }
+.hbar.top .fill { background: var(--accent-2); }
+[data-theme="dark"] .hbar.top .fill { background: var(--accent); }
+
+/* columns */
+.cols { display: flex; align-items: flex-end; gap: clamp(6px, 1.4vw, 16px); height: 190px; padding-top: 20px; }
+.col { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 6px; height: 100%; position: relative; }
+.col .bar {
+  width: 100%; max-width: 62px; background: var(--accent); border-radius: 4px 4px 2px 2px;
+  transition: height .45s cubic-bezier(.2,.7,.3,1); min-height: 2px;
+}
+.col.partial .bar { background: repeating-linear-gradient(135deg, var(--accent) 0 5px, color-mix(in srgb, var(--accent) 45%, var(--panel)) 5px 10px); }
+.col .num { font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.col .yr { font-size: 11.5px; color: var(--faint); font-variant-numeric: tabular-nums; }
+
+/* donut */
+.donut-wrap { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+.donut { position: relative; width: 132px; height: 132px; flex: none; }
+.donut svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.donut .ring-bg { fill: none; stroke: var(--grid); stroke-width: 14; }
+.donut .ring { fill: none; stroke-width: 14; stroke-linecap: butt; transition: stroke-dasharray .5s ease; }
+.donut .center { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; }
+.donut .center b { font-size: 26px; font-weight: 600; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; line-height: 1; }
+.donut .center span { font-size: 10.5px; color: var(--muted); letter-spacing: 0.06em; text-transform: uppercase; }
+.legend { display: grid; gap: 5px; flex: 1; min-width: 150px; }
+.legend-row { display: flex; align-items: center; gap: 8px; font-size: 12px; }
+.legend-row .sw { display: inline-block; width: 9px; height: 9px; border-radius: 2px; flex: none; }
+.legend-row .nm { flex: 1; color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.legend-row .vl { font-variant-numeric: tabular-nums; color: var(--muted); font-size: 11.5px; }
+
+/* cloud */
+.cloud { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; line-height: 1.25; }
+.cloud span { font-weight: 500; letter-spacing: -0.01em; transition: opacity .2s ease; }
+.cloud span:hover { opacity: 0.65; }
+
+/* table */
+.tbl { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.tbl th { text-align: left; font-size: 10.5px; letter-spacing: 0.09em; text-transform: uppercase; color: var(--faint); font-weight: 600; padding: 0 8px 7px 0; border-bottom: 1px solid var(--line); }
+.tbl td { padding: 7px 8px 7px 0; border-bottom: 1px solid var(--grid); font-variant-numeric: tabular-nums; }
+.tbl tr:last-child td { border-bottom: 0; }
+.tbl .num { text-align: right; }
+.tbl .nm { color: var(--ink-2); }
+
+/* stacked mini bar */
+.stack { display: flex; height: 8px; border-radius: 4px; overflow: hidden; background: var(--grid); }
+.stack i { display: block; height: 100%; }
+
+.grid > .callout, .grid > .foot { grid-column: 1 / -1; }
+.split > .card { grid-column: auto; }
+
+/* callout */
+.callout {
+  border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: var(--r);
+  background: var(--panel); padding: 16px 18px; display: grid; gap: 8px;
+}
+.callout h3 { font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent-2); font-weight: 600; }
+[data-theme="dark"] .callout h3 { color: var(--accent); }
+.callout ul { list-style: none; display: grid; gap: 7px; }
+.callout li { font-size: 13px; color: var(--ink-2); padding-left: 16px; position: relative; line-height: 1.45; }
+.callout li::before { content: ""; position: absolute; left: 0; top: 7px; width: 5px; height: 5px; border-radius: 50%; background: var(--accent); }
+
+.foot { font-size: 11.5px; color: var(--faint); padding-top: 14px; border-top: 1px solid var(--line); line-height: 1.5; }
+
+/* ---------- map & net ---------- */
+.split { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+.map-svg, .net-svg { display: block; width: 100%; height: auto; }
+.map-svg .land { fill: color-mix(in srgb, var(--accent) 8%, var(--panel)); stroke: var(--line-2); stroke-width: 1; }
+.map-svg .halo { fill: var(--accent); opacity: 0.16; }
+.map-svg .dot { fill: var(--accent); }
+.map-svg .maplab, .net-svg .netlab {
+  font-family: var(--font); font-weight: 600; fill: var(--ink);
+  paint-order: stroke; stroke: var(--panel); stroke-width: 3px; stroke-linejoin: round;
+}
+.map-svg .maplab { font-size: 9.5px; }
+.net-svg line { stroke: var(--ink); opacity: 0.16; }
+.net-svg .n { fill: var(--accent); opacity: 0.9; }
+.net-svg .netlab { font-size: 10px; }
+
+/* ---------- responsive ---------- */
+@media (max-width: 1080px) {
+  .card, .card.w4, .card.w5, .card.w7 { grid-column: span 6; }
+  .split { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 860px) {
+  .shell { grid-template-columns: minmax(0, 1fr); }
+  .only-mobile { display: grid; }
+  .filters {
+    position: fixed; inset: 56px 0 0 0; z-index: 45; height: auto;
+    border-right: 0; transform: translateX(-102%); transition: transform .25s ease;
+    box-shadow: var(--shadow); width: min(320px, 88vw);
+  }
+  .filters.open { transform: none; }
+  .seg button { padding: 5px 10px; font-size: 11.5px; }
+  .brand .sub { display: none; }
+  .card, .card.w4, .card.w5, .card.w7, .card.w12 { grid-column: span 12; }
+  .view { padding: 16px 14px 0; }
+  .topbar { padding: 0 12px; gap: 8px; }
+  .pill { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="mark"></span>
+    <span>AGROECONUM</span>
+    <span class="sub">Inria DataLake · HAL</span>
+  </div>
+  <div class="topbar-right">
+    <button class="icon-btn only-mobile" id="filtersBtn" type="button" title="Filtres" aria-label="Ouvrir les filtres">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 5h18M6 12h12M10 19h4"/></svg>
+    </button>
+    <div class="seg" role="group" aria-label="Vue">
+      <button type="button" id="vOv" aria-pressed="true">Vue d’ensemble</button>
+      <button type="button" id="vMap" aria-pressed="false">Carte &amp; réseau</button>
+    </div>
+    <span class="pill" id="countPill"><b>—</b></span>
+    <button class="icon-btn" id="themeBtn" type="button" title="Passer en thème sombre" aria-label="Changer de thème">
+      <svg id="iconSun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.2 5.2l1.6 1.6M17.2 17.2l1.6 1.6M18.8 5.2l-1.6 1.6M6.8 17.2l-1.6 1.6"/></svg>
+      <svg id="iconMoon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" hidden><path d="M20.5 14.2A8.6 8.6 0 1 1 9.8 3.5a6.8 6.8 0 0 0 10.7 10.7z"/></svg>
+    </button>
+  </div>
+</header>
+
+<div class="shell">
+  <aside class="filters" id="filters" aria-label="Filtres">
+    <div class="filters-head">
+      <h2>Filtres</h2>
+      <button class="reset" id="resetBtn" type="button" disabled>Tout effacer</button>
+    </div>
+    <div id="facetYears"></div>
+    <div id="facetTypes"></div>
+    <div id="facetLabs"></div>
+    <div id="facetPays"></div>
+    <div id="facetAuthors"></div>
+  </aside>
+
+  <main class="main">
+
+    <div class="view" id="viewOv">
+      <img class="banner" src="banner.jpg" alt="PEPR AgroEcoNum — Programme de recherche Agroécologie et Numérique" width="1024" height="158">
+
+      <div class="head">
+        <div class="eyebrow" id="eyebrow">Inria DataLake · HAL</div>
+        <h1 id="title">Agroécologie et numérique</h1>
+        <p class="lede" id="lede">Chargement des données…</p>
+      </div>
+
+      <div class="kpis" id="kpis"></div>
+
+      <div class="grid">
+        <section class="card w7">
+          <div class="card-head"><h2 class="card-title">Publications par année</h2><span class="card-sub">dépôts HAL</span></div>
+          <div class="cols" id="chartYears"></div>
+          <p class="card-note" id="yearsNote"></p>
+        </section>
+
+        <section class="card w5">
+          <div class="card-head"><h2 class="card-title">Accès ouvert</h2><span class="card-sub">part des dépôts</span></div>
+          <div class="donut-wrap">
+            <div class="donut" id="chartOA"></div>
+            <div class="legend" id="legendOA"></div>
+          </div>
+        </section>
+
+        <section class="card w4">
+          <div class="card-head"><h2 class="card-title">Types de documents</h2><span class="card-sub">catégories HAL</span></div>
+          <div class="donut-wrap">
+            <div class="donut" id="chartTypes"></div>
+            <div class="legend" id="legendTypes"></div>
+          </div>
+        </section>
+
+        <section class="card w4">
+          <div class="card-head"><h2 class="card-title">Domaines HAL</h2><span class="card-sub">couverture thématique</span></div>
+          <div class="hbars" id="chartDomains"></div>
+        </section>
+
+        <section class="card w4">
+          <div class="card-head"><h2 class="card-title">Pays partenaires</h2><span class="card-sub">affiliation</span></div>
+          <table class="tbl">
+            <thead><tr><th>Pays</th><th class="num">Dépôts</th><th class="num">Part</th></tr></thead>
+            <tbody id="chartPays"></tbody>
+          </table>
+          <div class="stack" id="stackPays" aria-hidden="true"></div>
+          <p class="card-note" id="paysNote"></p>
+        </section>
+
+        <section class="card">
+          <div class="card-head"><h2 class="card-title">Villes</h2><span class="card-sub">top 10</span></div>
+          <div class="hbars" id="chartCities"></div>
+        </section>
+
+        <section class="card">
+          <div class="card-head"><h2 class="card-title">Laboratoires</h2><span class="card-sub">top 10</span></div>
+          <div class="hbars" id="chartLabs"></div>
+        </section>
+
+        <section class="card">
+          <div class="card-head"><h2 class="card-title">Organismes</h2><span class="card-sub">top 8</span></div>
+          <div class="hbars" id="chartOrgs"></div>
+        </section>
+
+        <section class="card">
+          <div class="card-head"><h2 class="card-title">Mots-clés</h2><span class="card-sub">30 termes les plus fréquents</span></div>
+          <div class="cloud" id="chartKeywords"></div>
+        </section>
+
+        <section class="callout w12">
+          <h3>Ce que les données ne disent pas</h3>
+          <ul>
+            <li>Le champ ville contient parfois des fragments d’adresse ; ils sont recomposés ici, mais la source gagnerait à être corrigée dans <code>prepare_data.ipynb</code>.</li>
+            <li>Des dépôts répètent un titre déjà présent (poster repris en communication) : le comptage porte sur les dépôts, pas sur les œuvres distinctes.</li>
+            <li>Le champ pays ne contient que trois valeurs, un « top 10 pays » ne montrerait rien.</li>
+            <li>L’année la plus récente est en cours de saisie : sa hauteur n’est pas comparable aux précédentes.</li>
+          </ul>
+        </section>
+
+        <div class="foot" id="foot"></div>
+      </div>
+    </div>
+
+    <div class="view" id="viewGeo" hidden>
+      <div class="head">
+        <div class="eyebrow">Carte &amp; réseau</div>
+        <h1>Où et avec qui se publie la recherche</h1>
+        <p class="lede">Les mêmes filtres s’appliquent aux deux vues : villes de publication recomposées depuis les adresses des laboratoires, et réseau des co-signatures.</p>
+      </div>
+
+      <div class="split">
+        <section class="card">
+          <div class="card-head"><h2 class="card-title">Villes de publication</h2><span class="card-sub">France</span></div>
+          <div id="mapWrap"></div>
+          <p class="card-note" id="mapLede"></p>
+          <p class="card-note" id="mapNote"></p>
+        </section>
+
+        <section class="card">
+          <div class="card-head"><h2 class="card-title">Réseau de co-signature</h2><span class="card-sub">auteurs</span></div>
+          <div id="netWrap"></div>
+          <p class="card-note" id="netLede"></p>
+        </section>
+      </div>
+
+      <div class="foot" id="footGeo"></div>
+    </div>
+
+  </main>
+</div>
+
+<script>'use strict';
+
+/* ------------------------------------------------------------------ config */
+
+const COLLECTIONS = {
+  agroeconum: {
+    eyebrow: 'Inria DataLake · HAL · collection Agroeconum',
+    title: 'Agroécologie et numérique',
+    collection: 'Agroeconum',
+    accent: '#3e9fb5',
+    accent2: '#126c81'
+  },
+  interstices: {
+    eyebrow: 'Inria DataLake · HAL · collection Interstices',
+    title: 'Interstices',
+    collection: 'Interstices'
+  },
+  pepr_santenum: {
+    eyebrow: 'Inria DataLake · HAL · collection PEPR Santé Numérique',
+    title: 'Santé numérique',
+    collection: 'PEPR Santé Numérique'
+  }
+};
+
+const CITY_FIX = {
+  "Bâtiment Bois de l'Etang5 bd DescartesCh": 'Champs-sur-Marne',
+  'chemin de Borde-Rouge -Auzeville Tolosan': 'Castanet-Tolosan',
+  'avenue de la pomme de Pin - CS  Ardon - ': 'Orléans',
+  "Inovallée655 avenue de l'Europe38330 Mon": 'Montbonnot-Saint-Martin',
+  'Av. Blanco Encalada  Piso 7 Santiago de ': 'Santiago',
+  'Université de Picardie Jules Verne - 33 ': 'Amiens',
+  'RUE VOLTAIRE94270 LE KREMLIN-BICÊTREFRAN': 'Le Kremlin-Bicêtre',
+  'LUSIGNAN': 'Lusignan', 'MONTFAVET CEDEX': 'Montfavet', 'VILLEJUIF': 'Villejuif',
+  'PETIT BOURG': 'Petit-Bourg', 'ANTONY': 'Antony', 'VILLEURBANNE CEDEX': 'Villeurbanne',
+  'CASTANET-TOLOSAN CEDEX': 'Castanet-Tolosan', 'Montferrier sur Lez': 'Montferrier-sur-Lez',
+  'Castanet Tolosan': 'Castanet-Tolosan'
+};
+
+const DOMAINS = {
+  sdv: 'Sciences du vivant', info: 'Informatique', sde: 'Sciences de l’environnement',
+  shs: 'Sciences humaines et sociales', sdu: 'Sciences de la Terre', math: 'Mathématiques',
+  stat: 'Statistiques', spi: 'Sciences pour l’ingénieur', phys: 'Physique',
+  chim: 'Chimie', scco: 'Sciences cognitives'
+};
+
+const DOCTYPES = {
+  COMM: 'Communication', POSTER: 'Poster', ART: 'Article', UNDEFINED: 'Non défini', OTHER: 'Autre',
+  MEM: 'Mémoire', SOFTWARE: 'Logiciel', LECTURE: 'Cours', VIDEO: 'Vidéo', PRESCONF: 'Présentation',
+  BLOG: 'Billet de blog', REPORT: 'Rapport', COUV: 'Couverture', THESE: 'Thèse', HDR: 'HDR',
+  OUVRAGE: 'Ouvrage', DOUV: 'Direction d’ouvrage'
+};
+
+const ORGS = {
+  'Institut National de Recherche pour l’Agriculture, l’Alimentation et l’Environnement': 'INRAE',
+  'Institut National de Recherche en Informatique et en Automatique': 'Inria',
+  'Centre de Coopération Internationale en Recherche Agronomique pour le Développement': 'CIRAD',
+  'Institut National Polytechnique (Toulouse)': 'INP Toulouse',
+  'Institut National de la Recherche Agronomique': 'INRA',
+  'Centre National de la Recherche Scientifique': 'CNRS'
+};
+
+const RAMP = ['#126c81', '#1f8098', '#2b92a9', '#3e9fb5', '#5fb3c6', '#7fc4d4', '#a0d5e1', '#c2e5ee'];
+const GEO = {"w":560,"h":560,"outline":"M459.4,234.1 454.0,234.6 450.3,242.2 456.7,243.2 434.0,265.0 434.7,273.2 422.3,283.6 420.5,292.2 424.4,294.8 416.6,307.2 428.9,302.3 429.3,294.8 447.6,293.4 447.2,306.8 456.3,318.2 448.1,322.7 447.7,328.5 454.7,333.0 454.7,340.0 461.4,345.3 457.6,355.2 441.0,360.8 445.6,371.0 455.5,375.3 457.5,382.6 453.3,382.7 449.3,390.3 455.0,405.3 467.7,411.4 479.6,408.4 480.7,414.2 472.8,423.8 474.0,428.2 445.4,446.6 439.5,453.7 443.6,454.2 441.8,459.2 425.5,461.7 423.6,466.2 394.2,456.9 393.2,449.5 383.6,451.3 376.7,444.8 376.4,450.9 369.3,450.2 365.5,445.2 345.5,439.9 312.7,463.1 309.7,482.3 315.1,495.5 306.9,493.3 291.8,500.6 281.7,495.4 272.9,499.9 270.0,494.7 262.5,492.7 262.7,486.6 251.9,487.3 248.9,481.5 225.3,474.4 223.8,483.0 210.2,483.8 205.8,480.6 198.8,483.2 188.0,475.0 178.8,478.5 172.0,469.1 157.8,467.1 151.7,464.1 153.1,461.6 146.9,465.2 148.8,454.6 136.4,452.8 134.2,448.6 140.9,446.0 146.7,435.2 153.5,389.4 156.0,383.6 162.8,384.2 156.9,377.7 153.4,385.0 157.3,341.5 163.4,336.0 154.3,329.5 160.6,316.7 158.3,307.5 154.1,305.8 158.8,298.8 152.3,298.9 133.3,288.1 121.3,270.8 127.2,259.6 117.5,254.1 120.3,246.8 106.6,245.6 106.2,241.0 110.8,238.8 108.2,234.7 111.2,234.5 103.5,234.0 105.6,231.1 97.6,235.1 93.0,231.7 99.9,232.0 100.6,226.3 100.6,229.2 97.5,226.5 94.0,230.3 90.8,225.7 92.6,231.3 85.3,229.0 87.0,236.0 82.3,226.6 86.2,222.2 82.7,221.0 82.2,226.5 77.0,224.2 79.9,224.0 76.7,222.9 79.9,218.4 77.5,221.2 75.9,216.5 77.1,221.7 73.5,223.7 70.3,214.6 70.4,220.1 62.6,215.5 58.8,218.6 54.4,212.1 54.4,215.1 50.0,214.7 49.3,208.1 46.9,218.0 39.9,218.2 35.8,205.1 26.6,205.0 42.5,202.3 43.6,198.8 36.7,194.1 33.4,198.0 30.6,191.8 34.1,188.5 34.0,191.7 50.0,193.2 43.4,192.0 46.7,191.0 41.4,190.1 43.9,187.6 36.9,189.3 43.7,182.8 25.4,189.1 26.1,177.4 35.2,177.3 31.3,175.5 36.1,175.8 33.7,172.3 51.5,170.4 53.3,167.3 55.8,174.2 56.4,170.1 59.0,173.9 60.1,167.8 69.1,170.2 71.7,161.1 75.5,163.2 81.9,159.4 82.0,164.1 87.3,158.7 85.5,165.4 89.7,162.1 101.6,180.3 114.9,169.4 114.3,173.2 117.5,171.7 118.7,175.8 124.8,172.2 126.4,180.3 125.5,171.5 128.8,168.6 132.1,168.1 135.0,174.2 150.1,172.6 142.1,166.3 142.2,139.8 133.5,131.4 128.6,111.5 140.5,116.1 153.3,113.2 151.8,121.9 158.0,132.4 164.9,130.1 196.2,135.5 211.8,127.9 201.9,123.6 206.9,112.2 243.0,97.8 255.9,83.8 260.7,85.7 255.5,80.2 256.2,75.4 259.3,75.9 256.1,73.3 257.1,65.5 259.9,67.0 257.1,46.1 292.2,33.5 294.2,47.4 301.1,54.5 305.4,56.4 314.3,50.8 319.3,66.0 331.0,67.7 334.7,78.7 346.1,75.6 352.9,80.5 349.9,88.3 353.7,91.8 350.2,94.9 352.4,98.5 370.6,96.3 375.4,86.4 378.0,88.2 374.1,97.7 377.7,101.1 376.3,107.7 391.6,113.2 398.7,124.3 409.9,120.7 419.7,127.1 427.0,123.4 438.0,128.0 445.1,143.0 451.9,139.7 456.6,145.9 465.4,145.7 470.9,141.9 477.8,149.1 499.3,153.5 485.3,172.0 475.7,200.6 473.3,223.6 476.0,230.2 468.7,238.0 463.6,238.6 459.7,234.2ZM542.3,523.9 535.6,547.9 519.9,538.6 524.4,532.1 515.1,529.7 520.4,522.2 513.2,522.1 518.4,514.6 511.5,509.8 510.8,505.3 516.4,503.8 511.0,498.5 517.6,488.2 532.1,480.9 538.6,483.5 540.6,467.2 544.5,468.2 548.0,503.1 542.2,523.9ZM81.5,243.8 81.0,240.4 84.3,241.6 87.3,245.8 81.4,243.7ZM153.8,322.2 147.9,311.7 154.3,315.0 153.9,322.5ZM386.0,441.8 382.2,439.8 384.0,447.4 390.0,444.9 386.0,441.9Z","cities":[["Amiens",283.1,102.0],["Angers",178.9,235.5],["Antony",283.2,165.8],["Bordeaux",178.3,374.5],["Castanet-Tolosan",254.1,441.7],["Cestas",174.7,379.3],["Champs-sur-Marne",294.2,160.5],["Clermont-Ferrand",312.0,325.8],["Colmar",467.7,202.8],["Gif-sur-Yvette",277.2,168.7],["Grenoble",408.2,356.4],["Illkirch",481.6,178.1],["Jouy-en-Josas",278.4,165.1],["Le Kremlin-Bicêtre",285.5,162.7],["Le Rheu",135.6,201.7],["Lusignan",203.7,291.3],["Mont-Saint-Aignan",238.9,126.1],["Montbonnot-Saint-Martin",410.9,354.9],["Montfavet",376.9,421.5],["Montferrier-sur-Lez",339.8,435.0],["Montoldre",325.8,296.6],["Montpellier",340.8,436.9],["Nancy",424.9,169.2],["Orléans",269.0,212.5],["Palaiseau",281.5,167.8],["Paris",285.2,160.1],["Rennes",138.2,200.8],["Saint-Genès-Champanelle",309.4,329.0],["Sophia Antipolis",456.5,436.6],["Talence",178.1,376.0],["Thiverval-Grignon",269.3,160.5],["Toulouse",252.1,437.2],["Versailles",277.1,163.2],["Villejuif",285.5,163.6],["Villenave d'Ornon",178.8,377.3],["Villeurbanne",377.5,326.3]]};
+
+/* ------------------------------------------------------------------ utils */
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const fmt = (n) => Number(n).toLocaleString('fr-FR');
+const pct1 = (n) => (Math.round(n * 10) / 10).toLocaleString('fr-FR');
+const uniq = (arr) => [...new Set(arr)];
+
+function countBy(rows, pick) {
+  const m = new Map();
+  for (const r of rows) {
+    const v = pick(r);
+    if (Array.isArray(v)) { for (const x of uniq(v)) if (x) m.set(x, (m.get(x) || 0) + 1); }
+    else if (v) m.set(v, (m.get(v) || 0) + 1);
+  }
+  return [...m.entries()].sort((a, b) => b[1] - a[1] || String(a[0]).localeCompare(String(b[0]), 'fr'));
+}
+
+function shortOrg(name) {
+  if (ORGS[name]) return ORGS[name];
+  return name.length > 36 ? name.slice(0, 34).replace(/[ ,;:]+$/, '') + '…' : name;
+}
+
+const CITY_KEY = Object.fromEntries(Object.entries(CITY_FIX).map(([k, v]) => [k.trim(), v]));
+function fixCity(c) {
+  if (!c) return '';
+  const v = String(c).trim();
+  if (!v || /^non renseign/i.test(v)) return '';
+  return CITY_KEY[v] || v;
+}
+
+function slugFromPath() {
+  const parts = location.pathname.split('/').filter(Boolean);
+  if (parts.length && /\.html?$/i.test(parts[parts.length - 1])) parts.pop();
+  return (parts[parts.length - 1] || '').toLowerCase();
+}
+
+/* ------------------------------------------------------------------ state */
+
+const state = { years: new Set(), types: new Set(), labs: new Set(), pays: new Set(), authors: new Set() };
+let DATA = [];
+let CFG = {};
+let VIEW = 'ov';
+
+function activeCount() {
+  return state.years.size + state.types.size + state.labs.size + state.pays.size + state.authors.size;
+}
+
+function matches(r) {
+  if (state.years.size && !state.years.has(String(r.year))) return false;
+  if (state.types.size && !state.types.has(r.type)) return false;
+  if (state.labs.size && !state.labs.has(r.lab)) return false;
+  if (state.pays.size && !state.pays.has(r.country)) return false;
+  if (state.authors.size && !r.authorList.some((a) => state.authors.has(a))) return false;
+  return true;
+}
+
+/* ------------------------------------------------------------------ facets */
+
+function buildFacets() {
+  const years = countBy(DATA, (r) => String(r.year));
+  const types = countBy(DATA, (r) => r.type);
+  const labs = countBy(DATA, (r) => r.lab);
+  const pays = countBy(DATA, (r) => r.country);
+  const authors = countBy(DATA, (r) => r.authorList);
+
+  facet($('facetYears'), 'Année', 'years', years.map(([v, n]) => ({ v, n, label: v })), false);
+  facet($('facetTypes'), 'Type de document', 'types', types.map(([v, n]) => ({ v, n, label: DOCTYPES[v] || v })), false);
+  facet($('facetLabs'), 'Laboratoire', 'labs', labs.map(([v, n]) => ({ v, n, label: v })), true);
+  facet($('facetPays'), 'Pays', 'pays', pays.map(([v, n]) => ({ v, n, label: COUNTRY(v) })), false);
+  facet($('facetAuthors'), 'Auteur', 'authors', authors.map(([v, n]) => ({ v, n, label: v })), true, 24);
+}
+
+const COUNTRY_NAMES = { fr: 'France', cl: 'Chili', it: 'Italie', es: 'Espagne', de: 'Allemagne', be: 'Belgique', ch: 'Suisse', uk: 'Royaume-Uni', gb: 'Royaume-Uni', us: 'États-Unis', ca: 'Canada', br: 'Brésil', pt: 'Portugal', nl: 'Pays-Bas', ma: 'Maroc', tn: 'Tunisie', dz: 'Algérie', sn: 'Sénégal', ci: 'Côte d’Ivoire', cm: 'Cameroun', in: 'Inde', cn: 'Chine', jp: 'Japon', au: 'Australie', gr: 'Grèce', at: 'Autriche', ie: 'Irlande' };
+const COUNTRY = (c) => COUNTRY_NAMES[String(c).toLowerCase()] || String(c || '—').toUpperCase();
+
+function facet(el, name, key, items, searchable, limit) {
+  const wrap = document.createElement('div');
+  wrap.className = 'facet';
+  wrap.dataset.key = key;
+  wrap.innerHTML = `
+    <button class="facet-head" type="button" aria-expanded="true">
+      <span class="facet-name">${esc(name)}</span>
+      <span class="facet-meta"><span class="on" data-on></span><span>${items.length}</span>
+        <svg class="chev" viewBox="0 0 12 12"><path d="M2 4l4 4 4-4"/></svg>
+      </span>
+    </button>
+    <div class="facet-body">
+      ${searchable ? `<div class="search"><svg viewBox="0 0 12 12"><circle cx="5" cy="5" r="3.4"/><path d="M8 8l3 3"/></svg><input type="search" placeholder="Rechercher…" aria-label="Rechercher dans ${esc(name)}"></div>` : ''}
+      <div class="list"></div>
+    </div>`;
+  el.appendChild(wrap);
+
+  const list = wrap.querySelector('.list');
+  const input = wrap.querySelector('input');
+  let shown = limit ? items.slice(0, limit) : items;
+
+  const paint = () => {
+    const q = (input ? input.value : '').trim().toLowerCase();
+    const pool = q ? items.filter((it) => it.label.toLowerCase().includes(q)) : shown;
+    list.innerHTML = pool.length
+      ? pool.map((it) => `
+        <button class="opt" type="button" data-v="${esc(it.v)}" aria-pressed="${state[key].has(it.v)}">
+          <span class="box"><svg viewBox="0 0 10 10"><path d="M1.5 5.2l2.3 2.3 4.7-5"/></svg></span>
+          <span class="txt" title="${esc(it.label)}">${esc(it.label)}</span>
+          <span class="n">${fmt(it.n)}</span>
+        </button>`).join('')
+      : '<div class="empty-note">Aucun résultat</div>';
+    wrap.querySelector('[data-on]').textContent = state[key].size ? state[key].size + ' ✓' : '';
+  };
+
+  list.addEventListener('click', (e) => {
+    const b = e.target.closest('.opt');
+    if (!b) return;
+    const v = b.dataset.v;
+    if (state[key].has(v)) state[key].delete(v); else state[key].add(v);
+    b.setAttribute('aria-pressed', state[key].has(v));
+    wrap.querySelector('[data-on]').textContent = state[key].size ? state[key].size + ' ✓' : '';
+    render();
+  });
+  if (input) input.addEventListener('input', paint);
+  wrap.querySelector('.facet-head').addEventListener('click', (e) => {
+    const f = e.currentTarget.closest('.facet');
+    f.classList.toggle('collapsed');
+    e.currentTarget.setAttribute('aria-expanded', String(!f.classList.contains('collapsed')));
+  });
+  paint();
+}
+
+function syncFacets() {
+  document.querySelectorAll('.facet').forEach((f) => {
+    const key = f.dataset.key;
+    f.querySelectorAll('.opt').forEach((b) => b.setAttribute('aria-pressed', state[key].has(b.dataset.v)));
+    f.querySelector('[data-on]').textContent = state[key].size ? state[key].size + ' ✓' : '';
+  });
+}
+
+/* ------------------------------------------------------------------ charts */
+
+function hbars(el, items, opts) {
+  opts = opts || {};
+  if (!items.length) { el.innerHTML = '<div class="empty-note">Aucune donnée avec ces filtres</div>'; return; }
+  const max = Math.max(1, ...items.map((i) => i.v));
+  el.innerHTML = items.map((it, i) => `
+    <div class="hbar ${i === 0 && !opts.noTop ? 'top' : ''}">
+      <span class="lbl" title="${esc(it.label)}">${esc(it.label)}</span>
+      <span class="val">${fmt(it.v)}${opts.suffix || ''}</span>
+      <span class="track"><span class="fill" style="width:${Math.max(2, Math.round((it.v / max) * 100))}%"></span></span>
+    </div>`).join('');
+}
+
+function columns(el, items) {
+  if (!items.length) { el.innerHTML = '<div class="empty-note">Aucune donnée</div>'; return; }
+  const max = Math.max(1, ...items.map((i) => i.v));
+  const H = 128;
+  el.innerHTML = items.map((it) => `
+    <div class="col ${it.partial ? 'partial' : ''}" title="${esc(it.label)} : ${fmt(it.v)} dépôts">
+      <span class="num">${fmt(it.v)}</span>
+      <div class="bar" style="height:${Math.max(3, Math.round((it.v / max) * H))}px"></div>
+      <span class="yr">${esc(it.label)}</span>
+    </div>`).join('');
+}
+
+function donut(el, legendEl, items, centerValue, centerLabel) {
+  const total = items.reduce((s, i) => s + i.v, 0) || 1;
+  const R = 54, C = 2 * Math.PI * R;
+  let off = 0;
+  const segs = items.map((it, i) => {
+    const len = (it.v / total) * C;
+    const s = `<circle class="ring" cx="66" cy="66" r="${R}" stroke="${it.color || RAMP[i % RAMP.length]}"
+      stroke-dasharray="${Math.max(0, len - 2)} ${C - Math.max(0, len - 2)}" stroke-dashoffset="${-off}"></circle>`;
+    off += len;
+    return s;
+  }).join('');
+  el.innerHTML = `<svg viewBox="0 0 132 132"><circle class="ring-bg" cx="66" cy="66" r="${R}"></circle>${segs}</svg>
+    <div class="center"><b>${esc(centerValue)}</b><span>${esc(centerLabel || '')}</span></div>`;
+  if (legendEl) {
+    legendEl.innerHTML = items.map((it, i) => `
+      <div class="legend-row">
+        <span class="sw" style="background:${it.color || RAMP[i % RAMP.length]}"></span>
+        <span class="nm" title="${esc(it.label)}">${esc(it.label)}</span>
+        <span class="vl">${fmt(it.v)} · ${Math.round((it.v / total) * 100)} %</span>
+      </div>`).join('');
+  }
+}
+
+function cloud(el, items) {
+  if (!items.length) { el.innerHTML = '<div class="empty-note">Aucun mot-clé</div>'; return; }
+  const max = items[0].v, min = items[items.length - 1].v;
+  el.innerHTML = items.map((it, i) => {
+    const t = max === min ? 0.5 : (it.v - min) / (max - min);
+    const size = 12.5 + t * 17;
+    const color = RAMP[Math.min(RAMP.length - 1, Math.max(0, RAMP.length - 1 - Math.round(t * 6)))];
+    return `<span title="${esc(it.label)} : ${fmt(it.v)} dépôts" style="font-size:${size.toFixed(1)}px;color:${color}">${esc(it.label)}</span>`;
+  }).join('');
+}
+
+/* ------------------------------------------------------------------ views */
+
+function headLine(rows) {
+  const n = rows.length, all = DATA.length;
+  if (!n) return 'Aucun dépôt ne correspond aux filtres sélectionnés.';
+  const years = rows.map((r) => r.year).filter((y) => y);
+  const yMin = years.length ? Math.min(...years) : null, yMax = years.length ? Math.max(...years) : null;
+  const span = years.length ? (yMin === yMax ? String(yMin) : `${yMin}–${yMax}`) : '—';
+  const oa = rows.filter((r) => r.openAccess).length;
+  const cities = new Set(rows.map((r) => r.city).filter(Boolean)).size;
+  const labs = new Set(rows.map((r) => r.lab).filter(Boolean)).size;
+  const scope = n === all ? `${fmt(n)} dépôts HAL` : `${fmt(n)} dépôts sur ${fmt(all)}`;
+  return `${scope} · ${span} : <b>${pct1((oa / n) * 100)} %</b> en accès ouvert, <b>${fmt(labs)}</b> laboratoires, <b>${fmt(cities)}</b> villes.`;
+}
+
+function render() {
+  const rows = DATA.filter(matches);
+  const n = rows.length;
+
+  $('countPill').innerHTML = `<b>${fmt(n)}</b>${n === DATA.length ? ' dépôts' : ' / ' + fmt(DATA.length)}`;
+  $('lede').innerHTML = headLine(rows);
+  $('resetBtn').disabled = activeCount() === 0;
+  $('resetBtn').textContent = activeCount() ? `Tout effacer (${activeCount()})` : 'Tout effacer';
+
+  /* KPIs */
+  const oa = rows.filter((r) => r.openAccess).length;
+  const kpi = [
+    ['Publications', fmt(n), n === DATA.length ? 'dépôts HAL' : `sur ${fmt(DATA.length)}`],
+    ['Accès ouvert', n ? pct1((oa / n) * 100) + ' <small>%</small>' : '—', `${fmt(oa)} dépôts`, 'accent'],
+    ['Auteurs', fmt(new Set(rows.flatMap((r) => r.authorList)).size), 'signataires'],
+    ['Laboratoires', fmt(new Set(rows.map((r) => r.lab).filter(Boolean)).size), 'entités'],
+    ['Organismes', fmt(new Set(rows.map((r) => r.org).filter(Boolean)).size), 'institutions'],
+    ['Villes', fmt(new Set(rows.map((r) => r.city).filter(Boolean)).size), 'sites'],
+    ['Pays', fmt(new Set(rows.map((r) => r.country).filter(Boolean)).size), 'partenaires'],
+    ['Types', fmt(new Set(rows.map((r) => r.type).filter(Boolean)).size), 'de documents']
+  ];
+  $('kpis').innerHTML = kpi.map(([l, v, s, c]) => `
+    <div class="kpi ${c || ''}"><div class="k-label">${esc(l)}</div><div class="k-value">${v}</div><div class="k-sub">${esc(s)}</div></div>`).join('');
+
+  /* années */
+  const years = countBy(rows, (r) => String(r.year)).sort((a, b) => a[0].localeCompare(b[0]));
+  const lastYear = years.length ? years[years.length - 1][0] : null;
+  const maxYear = DATA.length ? Math.max(...DATA.map((r) => Number(r.year))) : null;
+  const partial = lastYear && Number(lastYear) === maxYear;
+  columns($('chartYears'), years.map(([y, v]) => ({ label: y, v, partial: y === lastYear && partial })));
+  $('yearsNote').textContent = years.length >= 2 && partial
+    ? `${lastYear} est une année en cours : ${fmt(years[years.length - 1][1])} dépôts saisis, contre ${fmt(years[years.length - 2][1])} en ${years[years.length - 2][0]}.`
+    : (years.length === 1 ? `${lastYear} : ${fmt(years[0][1])} dépôt${years[0][1] > 1 ? 's' : ''} avec ces filtres.` : '');
+
+  /* accès ouvert */
+  const closed = n - oa;
+  donut($('chartOA'), $('legendOA'), [
+    { label: 'Accès ouvert', v: oa, color: 'var(--accent)' },
+    { label: 'Accès restreint', v: closed, color: 'var(--line-2)' }
+  ], n ? Math.round((oa / n) * 100) + ' %' : '—', 'accès ouvert');
+
+  /* types */
+  const types = countBy(rows, (r) => r.type);
+  const topT = types.slice(0, 5).map(([t, v]) => ({ label: DOCTYPES[t] || t, v }));
+  const restT = types.slice(5).reduce((s, [, v]) => s + v, 0);
+  if (restT) topT.push({ label: `Autres (${types.length - 5})`, v: restT });
+  donut($('chartTypes'), $('legendTypes'), topT, fmt(types.length), 'types');
+
+  /* domaines */
+  const doms = countBy(rows, (r) => r.domains).slice(0, 8).map(([d, v]) => ({ label: DOMAINS[d] || d, v }));
+  hbars($('chartDomains'), doms);
+
+  /* pays */
+  const pays = countBy(rows, (r) => r.country);
+  const eu = new Set(['fr', 'it', 'es', 'de', 'be', 'nl', 'pt', 'gr', 'at', 'ie', 'fi', 'se', 'dk', 'pl', 'cz', 'ro', 'hu', 'bg', 'hr', 'si', 'sk', 'ee', 'lv', 'lt', 'lu', 'mt', 'cy']);
+  const nEu = rows.filter((r) => eu.has(String(r.country).toLowerCase())).length;
+  $('chartPays').innerHTML = pays.map(([c, v]) => `
+    <tr><td class="nm">${esc(COUNTRY(c))}</td><td class="num">${fmt(v)}</td><td class="num">${Math.round((v / (n || 1)) * 100)} %</td></tr>`).join('')
+    || '<tr><td class="nm" colspan="3">Aucune donnée</td></tr>';
+  $('stackPays').innerHTML = `<i style="width:${(nEu / (n || 1)) * 100}%;background:var(--accent)"></i><i style="width:${((n - nEu) / (n || 1)) * 100}%;background:var(--line-2)"></i>`;
+  $('paysNote').textContent = `${Math.round((nEu / (n || 1)) * 100)} % des dépôts sont rattachés à un pays de l’Union européenne.`;
+
+  /* villes */
+  const cities = countBy(rows, (r) => r.city).slice(0, 10).map(([c, v]) => ({ label: c, v }));
+  hbars($('chartCities'), cities);
+
+  /* labos */
+  const labs = countBy(rows, (r) => r.lab).slice(0, 10).map(([l, v]) => ({ label: l, v }));
+  hbars($('chartLabs'), labs);
+
+  /* organismes */
+  const orgs = countBy(rows, (r) => r.org).slice(0, 8).map(([o, v]) => ({ label: shortOrg(o), v }));
+  hbars($('chartOrgs'), orgs);
+
+  /* mots-clés */
+  const kws = countBy(rows, (r) => r.keywords).slice(0, 30).map(([k, v]) => ({ label: k, v }));
+  cloud($('chartKeywords'), kws);
+
+  /* carte + réseau */
+  buildMap($('mapWrap'), rows);
+  buildNet($('netWrap'), rows);
+
+  $('footGeo').innerHTML = $('foot').innerHTML;
+  $('foot').innerHTML = `Source : HAL, collection ${esc(CFG.collection || 'Agroeconum')}, ${fmt(DATA.length)} dépôts extraits le ${dateFr()}. Villes recomposées depuis les adresses des laboratoires.`;
+}
+
+function dateFr() {
+  const d = new Date().toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+  return d.replace(/^1 /, '1er ');
+}
+
+/* ------------------------------------------------------------------ map */
+
+function buildMap(el, rows) {
+  const counts = new Map(countBy(rows, (r) => r.city));
+  const known = GEO.cities.filter(([name]) => counts.has(name));
+  const max = Math.max(1, ...known.map(([name]) => counts.get(name)));
+  const r = (v) => 3.2 + Math.sqrt(v / max) * 15;
+  const labelled = [...known].sort((a, b) => counts.get(b[0]) - counts.get(a[0])).slice(0, 6).map(([n]) => n);
+
+  const circles = known.map(([name, x, y]) => {
+    const v = counts.get(name);
+    return `<g><title>${esc(name)} : ${fmt(v)} dépôt${v > 1 ? 's' : ''}</title>
+      <circle class="halo" cx="${x}" cy="${y}" r="${(r(v) * 1.7).toFixed(1)}"></circle>
+      <circle class="dot" cx="${x}" cy="${y}" r="${r(v).toFixed(1)}"></circle></g>`;
+  }).join('');
+
+  const labels = known.filter(([name]) => labelled.includes(name)).map(([name, x, y]) => {
+    const right = x < GEO.w * 0.62;
+    return `<text class="maplab" x="${(x + (right ? 9 : -9)).toFixed(1)}" y="${(y + 3).toFixed(1)}" text-anchor="${right ? 'start' : 'end'}">${esc(name)}</text>`;
+  }).join('');
+
+  const missing = [...counts.entries()].filter(([name]) => !GEO.cities.some(([n]) => n === name)).sort((a, b) => b[1] - a[1]);
+
+  el.innerHTML = `<svg class="map-svg" viewBox="0 0 ${GEO.w} ${GEO.h}" role="img" aria-label="Carte des villes de publication">
+      <path class="land" d="${GEO.outline}"></path>${circles}${labels}</svg>`;
+  $('mapLede').innerHTML = known.length
+    ? `<b>${fmt(known.length)}</b> villes cartographiées. ${known.length ? 'Taille des cercles proportionnelle au nombre de dépôts.' : ''}`
+    : 'Aucune ville cartographiée avec ces filtres.';
+  $('mapNote').textContent = missing.length
+    ? 'Hors carte : ' + missing.map(([c, v]) => `${c} (${v})`).join(', ') + '.'
+    : '';
+}
+
+/* ------------------------------------------------------------------ network */
+
+function buildNet(el, rows) {
+  const pair = new Map();
+  const authorCount = new Map();
+  rows.forEach((r) => {
+    const as = uniq(r.authorList);
+    as.forEach((a) => authorCount.set(a, (authorCount.get(a) || 0) + 1));
+    for (let i = 0; i < as.length; i++) {
+      for (let j = i + 1; j < as.length; j++) {
+        const k = as[i] < as[j] ? as[i] + '|' + as[j] : as[j] + '|' + as[i];
+        pair.set(k, (pair.get(k) || 0) + 1);
+      }
+    }
+  });
+
+  const keep = [...authorCount.entries()]
+    .filter(([, c]) => c >= 2)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 38);
+  const index = new Map(keep.map(([a], i) => [a, i]));
+  const n = keep.length;
+
+  if (n < 3) {
+    el.innerHTML = '<div class="empty-note">Pas assez de co-signatures avec ces filtres.</div>';
+    $('netLede').textContent = '';
+    return;
+  }
+
+  const W = 560, H = 520, cx = W / 2, cy = H / 2;
+  const nodes = keep.map(([name, c], i) => ({
+    name, c,
+    x: cx + Math.cos((i / n) * Math.PI * 2) * 170,
+    y: cy + Math.sin((i / n) * Math.PI * 2) * 170
+  }));
+
+  const links = [];
+  pair.forEach((w, k) => {
+    const [a, b] = k.split('|');
+    if (index.has(a) && index.has(b)) links.push({ a: index.get(a), b: index.get(b), w });
+  });
+  const maxW = Math.max(1, ...links.map((l) => l.w));
+
+  for (let it = 0; it < 140; it++) {
+    const k = it / 140;
+    for (let i = 0; i < n; i++) {
+      for (let j = i + 1; j < n; j++) {
+        let dx = nodes[j].x - nodes[i].x, dy = nodes[j].y - nodes[i].y;
+        let d2 = dx * dx + dy * dy || 0.01;
+        const d = Math.sqrt(d2);
+        const f = 2600 / d2;
+        dx /= d; dy /= d;
+        nodes[i].x -= dx * f * (1 - k * 0.5); nodes[i].y -= dy * f * (1 - k * 0.5);
+        nodes[j].x += dx * f * (1 - k * 0.5); nodes[j].y += dy * f * (1 - k * 0.5);
+      }
+    }
+    links.forEach((l) => {
+      const A = nodes[l.a], B = nodes[l.b];
+      let dx = B.x - A.x, dy = B.y - A.y;
+      const d = Math.sqrt(dx * dx + dy * dy) || 1;
+      const f = (d - 62) * 0.022 * (0.4 + l.w / maxW);
+      dx = (dx / d) * f; dy = (dy / d) * f;
+      A.x += dx; A.y += dy; B.x -= dx; B.y -= dy;
+    });
+    nodes.forEach((nd) => {
+      nd.x += (cx - nd.x) * 0.006; nd.y += (cy - nd.y) * 0.006;
+      nd.x = Math.max(34, Math.min(W - 34, nd.x));
+      nd.y = Math.max(24, Math.min(H - 24, nd.y));
+    });
+  }
+
+  const degree = new Array(n).fill(0);
+  links.forEach((l) => { degree[l.a] += l.w; degree[l.b] += l.w; });
+  const maxDeg = Math.max(1, ...degree);
+  const rad = (i) => 4 + (degree[i] / maxDeg) * 9;
+
+  const lines = links.map((l) => `<line x1="${nodes[l.a].x.toFixed(1)}" y1="${nodes[l.a].y.toFixed(1)}"
+      x2="${nodes[l.b].x.toFixed(1)}" y2="${nodes[l.b].y.toFixed(1)}"
+      stroke-width="${(0.5 + (l.w / maxW) * 2).toFixed(2)}" opacity="${(0.08 + (l.w / maxW) * 0.3).toFixed(2)}"></line>`).join('');
+
+  const labelledIdx = [...degree.keys()].sort((a, b) => degree[b] - degree[a]).slice(0, 7);
+  const dots = nodes.map((nd, i) => `<g><title>${esc(nd.name)} : ${fmt(nd.c)} dépôts</title>
+      <circle class="n" cx="${nd.x.toFixed(1)}" cy="${nd.y.toFixed(1)}" r="${rad(i).toFixed(1)}"></circle></g>`).join('');
+  const labels = labelledIdx.map((i) => {
+    const nd = nodes[i];
+    const right = nd.x < W * 0.6;
+    const nm = nd.name.length > 20 ? nd.name.slice(0, 19) + '…' : nd.name;
+    return `<text class="netlab" x="${(nd.x + (right ? rad(i) + 5 : -rad(i) - 5)).toFixed(1)}" y="${(nd.y + 3.5).toFixed(1)}" text-anchor="${right ? 'start' : 'end'}">${esc(nm)}</text>`;
+  }).join('');
+
+  el.innerHTML = `<svg class="net-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Réseau de co-signature">${lines}${dots}${labels}</svg>`;
+  $('netLede').innerHTML = `<b>${fmt(n)}</b> auteurs co-signataires, <b>${fmt(links.length)}</b> liens. Taille des cercles et épaisseur des liens proportionnelles au nombre de publications communes.`;
+}
+
+/* ------------------------------------------------------------------ ui */
+
+function showView(v) {
+  VIEW = v;
+  $('viewOv').hidden = v !== 'ov';
+  $('viewGeo').hidden = v !== 'geo';
+  $('vOv').setAttribute('aria-pressed', String(v === 'ov'));
+  $('vMap').setAttribute('aria-pressed', String(v === 'geo'));
+  if (v === 'geo') render();
+}
+
+function applyTheme(t) {
+  document.documentElement.dataset.theme = t;
+  $('iconSun').hidden = t === 'dark';
+  $('iconMoon').hidden = t !== 'dark';
+  try { localStorage.setItem('agroeconum-theme', t); } catch (e) {}
+}
+
+function bind() {
+  $('vOv').addEventListener('click', () => showView('ov'));
+  $('vMap').addEventListener('click', () => showView('geo'));
+  if (location.hash === '#carte') showView('geo');
+
+  $('themeBtn').addEventListener('click', () => {
+    applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+  });
+
+  $('resetBtn').addEventListener('click', () => {
+    Object.values(state).forEach((s) => s.clear());
+    syncFacets();
+    render();
+  });
+
+  $('filtersBtn').addEventListener('click', () => $('filters').classList.toggle('open'));
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') $('filters').classList.remove('open'); });
+  document.addEventListener('click', (e) => {
+    const f = $('filters');
+    if (f.classList.contains('open') && !f.contains(e.target) && e.target.id !== 'filtersBtn') f.classList.remove('open');
+  });
+}
+
+/* ------------------------------------------------------------------ boot */
+
+function normalize(raw) {
+  const authors = (raw.authors || []).filter(Boolean).map((a) => String(a).trim()).filter(Boolean);
+  return {
+    ...raw,
+    year: raw.year == null ? '' : String(raw.year),
+    type: raw.docType || 'UNDEFINED',
+    lab: raw.lab || '',
+    city: fixCity(raw.city),
+    country: raw.country ? String(raw.country).toLowerCase() : '',
+    org: raw.institution || '',
+    domains: uniq((raw.domains || []).map((d) => String(d).split('.')[1] || String(d))).filter(Boolean),
+    keywords: (raw.keywords || []).filter(Boolean).map((k) => String(k).trim()),
+    authorList: authors,
+    openAccess: !!raw.openAccess
+  };
+}
+
+async function boot() {
+  const slug = slugFromPath();
+  CFG = COLLECTIONS[slug] || { title: 'Tableau de bord', collection: slug, eyebrow: 'Inria DataLake · HAL' };
+
+  try {
+    const cfgRes = await fetch('dashboard.json', { cache: 'no-store' });
+    if (cfgRes.ok) Object.assign(CFG, await cfgRes.json());
+  } catch (e) { /* optionnel */ }
+
+  if (CFG.accent) document.documentElement.style.setProperty('--brand', CFG.accent);
+  if (CFG.glow || CFG.accent) document.documentElement.style.setProperty('--brand-dark', CFG.glow || CFG.accent);
+
+  $('eyebrow').textContent = CFG.eyebrow || 'Inria DataLake · HAL';
+  $('title').innerHTML = esc(CFG.title || 'Tableau de bord') + ' <em id="suffix"></em>';
+  document.title = (CFG.title || 'Tableau de bord') + ' — ' + (CFG.collection || 'HAL');
+
+  let data;
+  try {
+    if (window.__DATA__) {
+      data = window.__DATA__;
+    } else {
+      const res = await fetch('data/publications.json', { cache: 'no-store' });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      data = await res.json();
+    }
+  } catch (err) {
+    $('viewOv').innerHTML = `<div class="callout"><h3>Données indisponibles</h3>
+      <p style="font-size:13.5px;color:var(--ink-2)">Impossible de lire <code>data/publications.json</code> (${esc(err.message)}).
+      Ouvrez la page depuis son dossier servi par un serveur (GitHub Pages, ou <code>python3 -m http.server</code>) : le navigateur bloque la lecture locale des fichiers en <code>file://</code>.</p></div>`;
+    return;
+  }
+
+  DATA = data.map(normalize);
+  const sfx = $('suffix');
+  if (sfx) sfx.textContent = DATA.length
+    ? `${Math.min(...DATA.map((r) => Number(r.year)).filter(Boolean))}–${Math.max(...DATA.map((r) => Number(r.year)).filter(Boolean))}`
+    : '';
+
+  buildFacets();
+  bind();
+  render();
+}
+
+try { applyTheme(localStorage.getItem('agroeconum-theme') || 'light'); } catch (e) { applyTheme('light'); }
+boot();
+</script>
+</body>
+</html>
