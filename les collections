@@ -1,0 +1,84 @@
+[1mdiff --git a/docs/agroeconum/index.html b/docs/agroeconum/index.html[m
+[1mindex f2ffd4b..bc82f06 100644[m
+[1m--- a/docs/agroeconum/index.html[m
+[1m+++ b/docs/agroeconum/index.html[m
+[36m@@ -1,18 +1,21 @@[m
+[31m-<!doctype html>[m
+[32m+[m[32m﻿<!doctype html>[m
+ <html lang="fr">[m
+   <head>[m
+     <meta charset="UTF-8" />[m
+     <link rel="icon" type="image/jpeg" href="/Collections_INRIA/agroeconum/banner.jpg" />[m
+     <meta name="viewport" content="width=device-width, initial-scale=1.0" />[m
+[31m-    <title>Tableau de bord — Agroeconum</title>[m
+[32m+[m[32m    <title>Tableau de bord â€” Agroeconum</title>[m
+     <script type="module" crossorigin src="/Collections_INRIA/agroeconum/assets/inria-agroeconum-app.js"></script>[m
+     <link rel="modulepreload" crossorigin href="/Collections_INRIA/agroeconum/assets/inria-html2canvas.esm.js">[m
+     <link rel="modulepreload" crossorigin href="/Collections_INRIA/agroeconum/assets/inria-purify.es.js">[m
+     <link rel="modulepreload" crossorigin href="/Collections_INRIA/agroeconum/assets/inria-jspdf.es.min.js">[m
+     <link rel="modulepreload" crossorigin href="/Collections_INRIA/agroeconum/assets/inria-index.es.js">[m
+     <link rel="stylesheet" crossorigin href="/Collections_INRIA/agroeconum/assets/inria-index.css">[m
+[32m+[m[32m  <style>.back-home{position:fixed;top:18px;left:18px;z-index:99999;display:inline-flex;align-items:center;padding:10px 16px;border-radius:7px;background:#c9191e;color:#fff;text-decoration:none;font-family:Arial,sans-serif;font-size:14px;font-weight:600;box-shadow:0 2px 8px rgba(0,0,0,.18);transition:.2s ease}.back-home:hover{background:#8f1015;transform:translateY(-1px)}</style>[m
+   </head>[m
+   <body>[m
+[32m+[m[32m    <a href="/Collections_INRIA/" class="back-home">← Retour aux collections</a>[m
+     <div id="root"></div>[m
+   </body>[m
+ </html>[m
+[41m+[m
+[1mdiff --git a/docs/interstices/index.html b/docs/interstices/index.html[m
+[1mindex 4a009b5..bd3e60d 100644[m
+[1m--- a/docs/interstices/index.html[m
+[1m+++ b/docs/interstices/index.html[m
+[36m@@ -1,18 +1,21 @@[m
+[31m-<!doctype html>[m
+[32m+[m[32m﻿<!doctype html>[m
+ <html lang="fr">[m
+   <head>[m
+     <meta charset="UTF-8" />[m
+     <link rel="icon" type="image/jpeg" href="/Collections_INRIA/interstices/banner.jpg" />[m
+     <meta name="viewport" content="width=device-width, initial-scale=1.0" />[m
+[31m-    <title>Tableau de bord — Interstices</title>[m
+[32m+[m[32m    <title>Tableau de bord â€” Interstices</title>[m
+     <script type="module" crossorigin src="/Collections_INRIA/interstices/assets/inria-interstices-app.js"></script>[m
+     <link rel="modulepreload" crossorigin href="/Collections_INRIA/interstices/assets/inria-html2canvas.esm.js">[m
+     <link rel="modulepreload" crossorigin href="/Collections_INRIA/interstices/assets/inria-purify.es.js">[m
+     <link rel="modulepreload" crossorigin href="/Collections_INRIA/interstices/assets/inria-jspdf.es.min.js">[m
+     <link rel="modulepreload" crossorigin href="/Collections_INRIA/interstices/assets/inria-index.es.js">[m
+     <link rel="stylesheet" crossorigin href="/Collections_INRIA/interstices/assets/inria-index.css">[m
+[32m+[m[32m  <style>.back-home{position:fixed;top:18px;left:18px;z-index:99999;display:inline-flex;align-items:center;padding:10px 16px;border-radius:7px;background:#c9191e;color:#fff;text-decoration:none;font-family:Arial,sans-serif;font-size:14px;font-weight:600;box-shadow:0 2px 8px rgba(0,0,0,.18);transition:.2s ease}.back-home:hover{background:#8f1015;transform:translateY(-1px)}</style>[m
+   </head>[m
+   <body>[m
+[32m+[m[32m    <a href="/Collections_INRIA/" class="back-home">← Retour aux collections</a>[m
+     <div id="root"></div>[m
+   </body>[m
+ </html>[m
+[41m+[m
+[1mdiff --git a/docs/pepr_santenum/index.html b/docs/pepr_santenum/index.html[m
+[1mindex e3b0f41..3bd1620 100644[m
+[1m--- a/docs/pepr_santenum/index.html[m
+[1m+++ b/docs/pepr_santenum/index.html[m
+[36m@@ -1,18 +1,21 @@[m
+[31m-<!doctype html>[m
+[32m+[m[32m﻿<!doctype html>[m
+ <html lang="fr">[m
+   <head>[m
+     <meta charset="UTF-8" />[m
+     <link rel="icon" type="image/jpeg" href="/Collections_INRIA/pepr_santenum/banner.jpg" />[m
+     <meta name="viewport" content="width=device-width, initial-scale=1.0" />[m
+[31m-    <title>Tableau de bord — Pepr Santenum</title>[m
+[32m+[m[32m    <title>Tableau de bord â€” Pepr Santenum</title>[m
+     <script type="module" crossorigin src="/Collections_INRIA/pepr_santenum/assets/inria-pepr-santenum-app.js"></script>[m
+     <link rel="modulepreload" crossorigin href="/Collections_INRIA/pepr_santenum/assets/inria-html2canvas.esm.js">[m
+     <link rel="modulepreload" crossorigin href="/Collections_INRIA/pepr_santenum/assets/inria-jspdf.es.min.js">[m
+     <link rel="modulepreload" crossorigin href="/Collections_INRIA/pepr_santenum/assets/inria-purify.es.js">[m
+     <link rel="modulepreload" crossorigin href="/Collections_INRIA/pepr_santenum/assets/inria-index.es.js">[m
+     <link rel="stylesheet" crossorigin href="/Collections_INRIA/pepr_santenum/assets/inria-index.css">[m
+[32m+[m[32m  <style>.back-home{position:fixed;top:18px;left:18px;z-index:99999;display:inline-flex;align-items:center;padding:10px 16px;border-radius:7px;background:#c9191e;color:#fff;text-decoration:none;font-family:Arial,sans-serif;font-size:14px;font-weight:600;box-shadow:0 2px 8px rgba(0,0,0,.18);transition:.2s ease}.back-home:hover{background:#8f1015;transform:translateY(-1px)}</style>[m
+   </head>[m
+   <body>[m
+[32m+[m[32m    <a href="/Collections_INRIA/" class="back-home">← Retour aux collections</a>[m
+     <div id="root"></div>[m
+   </body>[m
+ </html>[m
+[41m+[m
