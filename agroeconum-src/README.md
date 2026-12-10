@@ -157,3 +157,27 @@ l'infobulle : c'est le même mécanisme pour les villes, les pays et les auteurs
 La carte du monde est un fond Natural Earth 110m simplifié (Douglas-Peucker, seuil 0,55 px
 sur 720 × 340), projeté en équirectangulaire et stocké dans `geo.json` sous `world.land`.
 Les pays sans barycentre connu (Maurice, par exemple) sont listés sous la carte.
+
+## Ce que fait la page (retours du comité éditorial)
+
+- Trois vues : **Vue d'ensemble**, **Carte & réseau**, **Données** (`#donnees`).
+- Vue Données : une ligne par dépôt HAL, cases à cocher, colonnes nommées selon la
+  nomenclature HAL, bouton « Afficher 200 lignes de plus ».
+- Exports : **CSV** (séparateur `;`, BOM UTF-8), **Excel** (`.xlsx` réel, écrit sans
+  dépendance), **PDF** (feuille d'impression dédiée avec en-tête daté), **PNG** par
+  graphique (bouton dans la barre de chaque carte).
+- Un clic sur un mot-clé filtre le tableau sur ce mot-clé.
+- Période par défaut : les deux dernières années, en écartant une année de tête très
+  incomplète (2027 avec trois dépôts). « Tout effacer » revient au périmètre complet.
+- Top 10 laboratoires, libellés exacts des types de documents HAL, carte « Pays
+  partenaires » supprimée (doublon avec la carte du monde).
+- La marque en haut à gauche renvoie vers la collection sur HAL.
+
+## Limites connues
+
+- Les « mentions détectées » (affiliations repérées dans les fichiers et rattachées à
+  leur code RNSR/ROR) ne sont pas encore exposées : il faut ajouter les colonnes
+  `RNSR`, `ror_id` et `has_researchteam_in_halID` de l'export Excel au JSON, puis une
+  carte dédiée.
+- L'export PNG dessine les graphiques en SVG puis les rasterise : les polices
+  personnalisées ne sont pas embarquées, le rendu utilise la police système.

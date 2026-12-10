@@ -20,6 +20,9 @@ if not target.is_absolute():
 shell = (SRC / "index.html").read_text(encoding="utf-8")
 css = (SRC / "dash.css").read_text(encoding="utf-8")
 js = (SRC / "dash.js").read_text(encoding="utf-8")
+extras = SRC / "extras.js"
+if extras.exists():
+    js += "\n" + extras.read_text(encoding="utf-8")
 geo = json.loads((SRC / "geo.json").read_text(encoding="utf-8"))
 
 # la géométrie de la carte est injectée en JSON compact dans dash.js

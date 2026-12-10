@@ -362,6 +362,74 @@ h1, h2, h3, h4 { font-weight: 600; letter-spacing: -0.03em; line-height: 1.1; te
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }
 }
+
+/* ---------- ergonomie (retours comité) ---------- */
+.brand-link { display: inline-flex; align-items: center; gap: 5px; color: inherit; text-decoration: none; }
+.brand-link:hover { color: var(--accent-2); }
+[data-theme="dark"] .brand-link:hover { color: var(--accent); }
+.brand-link .ext { width: 12px; height: 12px; opacity: 0.5; }
+.brand-link:hover .ext { opacity: 1; }
+
+.card-head { align-items: center; justify-content: flex-start; gap: 10px; }
+.card-head .card-title { margin-right: auto; }
+.card-head .card-sub { flex: none; }
+.icon-btn.sm { width: 26px; height: 26px; flex: none; }
+.icon-btn.sm svg { width: 13px; height: 13px; }
+.card-head .icon-btn.sm { opacity: 0.55; }
+.card-head:hover .icon-btn.sm { opacity: 1; }
+
+.toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.toolbar-right { display: flex; align-items: center; gap: 8px; }
+.btn {
+  border: 1px solid var(--line-2); background: var(--panel); color: var(--ink);
+  border-radius: var(--r-sm); padding: 7px 12px; font-size: 12.5px; font-weight: 500; cursor: pointer;
+  transition: border-color .18s ease, color .18s ease, background .18s ease;
+}
+.btn:hover { border-color: var(--accent); color: var(--accent-2); }
+[data-theme="dark"] .btn:hover { color: var(--accent); }
+.btn.ghost { background: transparent; margin-top: 10px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.chip {
+  display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line-2);
+  background: var(--accent-soft); color: var(--ink-2); border-radius: 999px;
+  padding: 4px 9px; font-size: 11.5px; cursor: pointer;
+}
+.chip:hover { border-color: var(--accent); color: var(--ink); }
+.chip svg { width: 9px; height: 9px; stroke: currentColor; fill: none; stroke-width: 2.2; }
+
+.tbl-scroll { overflow: auto; max-height: 68vh; border: 1px solid var(--line); border-radius: var(--r-sm); }
+.dtbl { width: 100%; border-collapse: collapse; font-size: 12px; }
+.dtbl th {
+  position: sticky; top: 0; z-index: 1; background: var(--panel-2); text-align: left;
+  font-size: 10.5px; letter-spacing: 0.07em; text-transform: uppercase; color: var(--muted);
+  font-weight: 600; padding: 9px 10px; border-bottom: 1px solid var(--line); white-space: nowrap;
+}
+.dtbl td {
+  padding: 7px 10px; border-bottom: 1px solid var(--grid); vertical-align: top;
+  max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.dtbl tbody tr:hover td { background: var(--panel-2); }
+.dtbl .chk { width: 30px; }
+.dtbl .chk input { cursor: pointer; accent-color: var(--accent); }
+.dtbl a { color: var(--accent-2); text-decoration: none; }
+[data-theme="dark"] .dtbl a { color: var(--accent); }
+.dtbl a:hover { text-decoration: underline; }
+.cloud span[data-kw] { cursor: pointer; }
+.cloud span[data-kw]:hover { text-decoration: underline; }
+
+/* ---------- impression ---------- */
+.print-head { display: none; }
+@media print {
+  .topbar, .filters, .card-tools, .icon-btn.png, .toolbar-right, #tableMore, .tip { display: none !important; }
+  .shell { display: block; }
+  .print-head { display: block; padding: 0 0 12px; border-bottom: 2px solid var(--accent); margin: 0 0 16px; }
+  .print-title { font-size: 19px; font-weight: 600; }
+  .print-meta { font-size: 12px; color: var(--muted); margin-top: 3px; }
+  body { background: #fff; }
+  .card { break-inside: avoid; box-shadow: none; }
+  .banner { max-height: 110px; object-fit: cover; }
+  .view { padding: 0 16px; }
+}
 </style>
 </head>
 <body>
@@ -369,7 +437,10 @@ h1, h2, h3, h4 { font-weight: 600; letter-spacing: -0.03em; line-height: 1.1; te
 <header class="topbar">
   <div class="brand">
     <span class="mark"></span>
-    <span id="brandName">AGROECONUM</span>
+    <a class="brand-link" id="brandLink" href="#" target="_blank" rel="noopener" title="Voir la collection sur HAL">
+      <span id="brandName">AGROECONUM</span>
+      <svg class="ext" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 4h6v6"/><path d="M20 4l-8.5 8.5"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>
+    </a>
     <span class="sub">Inria DataLake · HAL</span>
   </div>
   <div class="topbar-right">
@@ -379,14 +450,23 @@ h1, h2, h3, h4 { font-weight: 600; letter-spacing: -0.03em; line-height: 1.1; te
     <div class="seg" role="group" aria-label="Vue">
       <button type="button" id="vOv" aria-pressed="true">Vue d’ensemble</button>
       <button type="button" id="vMap" aria-pressed="false">Carte &amp; réseau</button>
+      <button type="button" id="vData" aria-pressed="false">Données</button>
     </div>
     <span class="pill" id="countPill"><b>—</b></span>
+    <button class="icon-btn" id="pdfTop" type="button" title="Exporter en PDF" aria-label="Exporter en PDF">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v11"/><path d="M7.5 10.5L12 15l4.5-4.5"/><path d="M4 18.5h16"/></svg>
+    </button>
     <button class="icon-btn" id="themeBtn" type="button" title="Passer en thème sombre" aria-label="Changer de thème">
       <svg id="iconSun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.2 5.2l1.6 1.6M17.2 17.2l1.6 1.6M18.8 5.2l-1.6 1.6M6.8 17.2l-1.6 1.6"/></svg>
       <svg id="iconMoon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" hidden><path d="M20.5 14.2A8.6 8.6 0 1 1 9.8 3.5a6.8 6.8 0 0 0 10.7 10.7z"/></svg>
     </button>
   </div>
 </header>
+
+<div class="print-head" id="printHead">
+  <div class="print-title" id="printTitle">Tableau de bord</div>
+  <div class="print-meta" id="printMeta"></div>
+</div>
 
 <div class="shell">
   <aside class="filters" id="filters" aria-label="Filtres">
@@ -416,13 +496,13 @@ h1, h2, h3, h4 { font-weight: 600; letter-spacing: -0.03em; line-height: 1.1; te
 
       <div class="grid">
         <section class="card w7">
-          <div class="card-head"><h2 class="card-title">Publications par année</h2><span class="card-sub">dépôts HAL</span></div>
+          <div class="card-head"><h2 class="card-title">Publications par année</h2><button class="icon-btn sm png" data-png="annees" type="button" title="Exporter ce graphique en PNG" aria-label="Exporter Publications par année en PNG"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.6"/><path d="M21 16l-5-5-6 6"/></svg></button><span class="card-sub">dépôts HAL</span></div>
           <div class="cols" id="chartYears"></div>
           <p class="card-note" id="yearsNote"></p>
         </section>
 
         <section class="card w5">
-          <div class="card-head"><h2 class="card-title" id="mixTitle">Rattachement Inria</h2><span class="card-sub" id="mixSub">part des publications</span></div>
+          <div class="card-head"><h2 class="card-title" id="mixTitle">Rattachement Inria</h2><button class="icon-btn sm png" data-png="acces" type="button" title="Exporter ce graphique en PNG" aria-label="Exporter en PNG"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.6"/><path d="M21 16l-5-5-6 6"/></svg></button><span class="card-sub" id="mixSub">part des publications</span></div>
           <div class="donut-wrap">
             <div class="donut" id="chartInria"></div>
             <div class="legend" id="legendInria"></div>
@@ -430,7 +510,7 @@ h1, h2, h3, h4 { font-weight: 600; letter-spacing: -0.03em; line-height: 1.1; te
         </section>
 
         <section class="card w4">
-          <div class="card-head"><h2 class="card-title">Types de documents</h2><span class="card-sub">catégories HAL</span></div>
+          <div class="card-head"><h2 class="card-title">Types de documents</h2><button class="icon-btn sm png" data-png="types" type="button" title="Exporter ce graphique en PNG" aria-label="Exporter Types de documents en PNG"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.6"/><path d="M21 16l-5-5-6 6"/></svg></button><span class="card-sub">catégories HAL</span></div>
           <div class="donut-wrap">
             <div class="donut" id="chartTypes"></div>
             <div class="legend" id="legendTypes"></div>
@@ -438,37 +518,27 @@ h1, h2, h3, h4 { font-weight: 600; letter-spacing: -0.03em; line-height: 1.1; te
         </section>
 
         <section class="card w4">
-          <div class="card-head"><h2 class="card-title">Domaines HAL</h2><span class="card-sub">couverture thématique</span></div>
+          <div class="card-head"><h2 class="card-title">Domaines HAL</h2><button class="icon-btn sm png" data-png="domaines" type="button" title="Exporter ce graphique en PNG" aria-label="Exporter Domaines HAL en PNG"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.6"/><path d="M21 16l-5-5-6 6"/></svg></button><span class="card-sub">couverture thématique</span></div>
           <div class="hbars" id="chartDomains"></div>
         </section>
 
-        <section class="card w4">
-          <div class="card-head"><h2 class="card-title">Pays partenaires</h2><span class="card-sub">affiliation déclarée</span></div>
-          <table class="tbl">
-            <thead><tr><th>Pays</th><th class="num">Dépôts</th><th class="num">Part</th></tr></thead>
-            <tbody id="chartPays"></tbody>
-          </table>
-          <div class="stack" id="stackPays" aria-hidden="true"></div>
-          <p class="card-note" id="paysNote"></p>
-        </section>
-
         <section class="card">
-          <div class="card-head"><h2 class="card-title">Villes</h2><span class="card-sub">top 10</span></div>
+          <div class="card-head"><h2 class="card-title">Villes</h2><button class="icon-btn sm png" data-png="villes" type="button" title="Exporter ce graphique en PNG" aria-label="Exporter Villes en PNG"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.6"/><path d="M21 16l-5-5-6 6"/></svg></button><span class="card-sub">top 10</span></div>
           <div class="hbars" id="chartCities"></div>
         </section>
 
         <section class="card">
-          <div class="card-head"><h2 class="card-title">Laboratoires</h2><span class="card-sub">top 10</span></div>
+          <div class="card-head"><h2 class="card-title">Laboratoires</h2><button class="icon-btn sm png" data-png="laboratoires" type="button" title="Exporter ce graphique en PNG" aria-label="Exporter Laboratoires en PNG"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.6"/><path d="M21 16l-5-5-6 6"/></svg></button><span class="card-sub">top 10</span></div>
           <div class="hbars" id="chartLabs"></div>
         </section>
 
         <section class="card">
-          <div class="card-head"><h2 class="card-title">Organismes</h2><span class="card-sub">top 8</span></div>
+          <div class="card-head"><h2 class="card-title">Organismes</h2><button class="icon-btn sm png" data-png="organismes" type="button" title="Exporter ce graphique en PNG" aria-label="Exporter Organismes en PNG"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.6"/><path d="M21 16l-5-5-6 6"/></svg></button><span class="card-sub">top 8</span></div>
           <div class="hbars" id="chartOrgs"></div>
         </section>
 
         <section class="card">
-          <div class="card-head"><h2 class="card-title">Mots-clés</h2><span class="card-sub">30 termes les plus fréquents</span></div>
+          <div class="card-head"><h2 class="card-title">Mots-clés</h2><button class="icon-btn sm png" data-png="mots-cles" type="button" title="Exporter ce graphique en PNG" aria-label="Exporter Mots-clés en PNG"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.6"/><path d="M21 16l-5-5-6 6"/></svg></button><span class="card-sub">30 termes les plus fréquents</span></div>
           <div class="cloud" id="chartKeywords"></div>
         </section>
 
@@ -481,6 +551,32 @@ h1, h2, h3, h4 { font-weight: 600; letter-spacing: -0.03em; line-height: 1.1; te
       </div>
     </div>
 
+    <div class="view" id="viewData" hidden>
+      <div class="head">
+        <div class="eyebrow">Données</div>
+        <h1>Le tableau des publications</h1>
+        <p class="lede">Une ligne par dépôt HAL, avec les métadonnées de la collection. Cochez des lignes pour n’exporter que celles-là, ou exportez tout le périmètre filtré.</p>
+      </div>
+
+      <div class="toolbar">
+        <div class="chips" id="chips"></div>
+        <div class="toolbar-right">
+          <span class="pill" id="tableCount"></span>
+          <button class="btn" id="csvBtn" type="button">CSV</button>
+          <button class="btn" id="xlsxBtn" type="button">Excel</button>
+          <button class="btn" id="pdfBtn" type="button">PDF</button>
+        </div>
+      </div>
+
+      <section class="card w12">
+        <div id="tableWrap"></div>
+        <button class="btn ghost" id="tableMore" type="button" hidden></button>
+        <p class="card-note">Métadonnées alignées sur la nomenclature HAL (<a href="https://inria.hal.science/help/information" target="_blank" rel="noopener">aide HAL</a>).</p>
+      </section>
+
+      <div class="foot" id="footData"></div>
+    </div>
+
     <div class="view" id="viewGeo" hidden>
       <div class="head">
         <div class="eyebrow">Carte &amp; réseau</div>
@@ -490,20 +586,20 @@ h1, h2, h3, h4 { font-weight: 600; letter-spacing: -0.03em; line-height: 1.1; te
 
       <div class="grid">
         <section class="card w12">
-          <div class="card-head"><h2 class="card-title">Carte du monde</h2><span class="card-sub">pays d’affiliation</span></div>
+          <div class="card-head"><h2 class="card-title">Carte du monde</h2><button class="icon-btn sm png" data-png="monde" type="button" title="Exporter ce graphique en PNG" aria-label="Exporter Carte du monde en PNG"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.6"/><path d="M21 16l-5-5-6 6"/></svg></button><span class="card-sub">pays d’affiliation</span></div>
           <div id="worldWrap"></div>
           <p class="card-note" id="worldNote"></p>
         </section>
 
         <section class="card">
-          <div class="card-head"><h2 class="card-title">Villes de publication</h2><span class="card-sub">France</span></div>
+          <div class="card-head"><h2 class="card-title">Villes de publication</h2><button class="icon-btn sm png" data-png="carte-france" type="button" title="Exporter ce graphique en PNG" aria-label="Exporter Villes de publication en PNG"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.6"/><path d="M21 16l-5-5-6 6"/></svg></button><span class="card-sub">France</span></div>
           <div id="mapWrap"></div>
           <p class="card-note" id="mapLede"></p>
           <p class="card-note" id="mapNote"></p>
         </section>
 
         <section class="card">
-          <div class="card-head"><h2 class="card-title">Réseau de co-signature</h2><span class="card-sub">auteurs</span></div>
+          <div class="card-head"><h2 class="card-title">Réseau de co-signature</h2><button class="icon-btn sm png" data-png="reseau" type="button" title="Exporter ce graphique en PNG" aria-label="Exporter Réseau de co-signature en PNG"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.6"/><path d="M21 16l-5-5-6 6"/></svg></button><span class="card-sub">auteurs</span></div>
           <div id="netWrap"></div>
           <p class="card-note" id="netLede"></p>
         </section>
@@ -622,10 +718,13 @@ function DOMAIN(d) {
   return DOMAIN_FR[key] || key;
 }
 const DOCTYPES = {
-  COMM: 'Communication', POSTER: 'Poster', ART: 'Article', UNDEFINED: 'Non défini', OTHER: 'Autre',
-  MEM: 'Mémoire', SOFTWARE: 'Logiciel', LECTURE: 'Cours', VIDEO: 'Vidéo', PRESCONF: 'Présentation',
-  BLOG: 'Billet de blog', REPORT: 'Rapport', COUV: 'Couverture', THESE: 'Thèse', HDR: 'HDR',
-  OUVRAGE: 'Ouvrage', DOUV: 'Direction d’ouvrage'
+  ART: 'Article dans une revue', COMM: 'Communication dans un congrès', POSTER: 'Poster',
+  COUV: 'Chapitre d’ouvrage', OUV: 'Ouvrage', DOUV: 'Direction d’ouvrage', BOOK: 'Livre',
+  ISSUE: 'Numéro de revue', PATENT: 'Brevet', THESE: 'Thèse', HDR: 'Habilitation à diriger des recherches',
+  MEM: 'Mémoire', REPORT: 'Rapport', UNDEFINED: 'Non défini', OTHER: 'Autre', SOFTWARE: 'Logiciel',
+  VIDEO: 'Vidéo', IMG: 'Image', SON: 'Son', MAP: 'Carte', LECTURE: 'Cours', BLOG: 'Billet de blog',
+  PRESCONF: 'Présentation dans une conférence', NOTICE: 'Notice', MANUAL: 'Manuel', TRAD: 'Traduction',
+  ETAB: 'Établissement', RELEASE: 'Logiciel (version)'
 };
 
 const ORGS = {
@@ -708,7 +807,9 @@ function bindTips(root) {
 
 /* ------------------------------------------------------------------ state */
 
-const state = { years: new Set(), types: new Set(), labs: new Set(), pays: new Set(), authors: new Set() };
+const CHARTS = {};
+
+const state = { years: new Set(), types: new Set(), labs: new Set(), pays: new Set(), authors: new Set(), kw: new Set() };
 let DATA = [];
 let HAS_OA = false;
 let HAS_INRIA = false;
@@ -725,13 +826,15 @@ function matches(r) {
   if (state.labs.size && !r.labs.some((v) => state.labs.has(v))) return false;
   if (state.pays.size && !r.countries.some((v) => state.pays.has(v))) return false;
   if (state.authors.size && !r.authorList.some((a) => state.authors.has(a))) return false;
+  if (state.kw.size && ![...state.kw].every((k) => r.keywords.includes(k))) return false;
   return true;
 }
 
 /* ------------------------------------------------------------------ facets */
 
 function buildFacets() {
-  const years = countBy(DATA, (r) => String(r.year));
+  // années en ordre chronologique, pas par fréquence
+  const years = countBy(DATA, (r) => String(r.year)).sort((a, b) => Number(a[0]) - Number(b[0]));
   const types = countBy(DATA, (r) => r.type);
   const labs = countBy(DATA, (r) => r.labs);
   const pays = countBy(DATA, (r) => r.countries);
@@ -897,7 +1000,7 @@ function cloud(el, items, opts) {
     const t = max === min ? 0.5 : (it.v - min) / (max - min);
     const size = 12.5 + t * 17;
     const color = RAMP[Math.min(RAMP.length - 1, Math.max(0, RAMP.length - 1 - Math.round(t * 6)))];
-    return `<span data-tip="${tipTxt(it.label, it.v, opts.total, 'publications')}" style="font-size:${size.toFixed(1)}px;color:${color}">${esc(it.label)}</span>`;
+    return `<span data-kw="${esc(it.label)}" data-tip="${tipTxt(it.label, it.v, opts.total, 'publications')}" style="font-size:${size.toFixed(1)}px;color:${color}">${esc(it.label)}</span>`;
   }).join('');
 }
 
@@ -933,14 +1036,22 @@ function render() {
 
   $('countPill').innerHTML = `<b>${fmt(n)}</b>${n === DATA.length ? ' publications' : ' / ' + fmt(DATA.length)}`;
   $('lede').innerHTML = headLine(rows);
+  if ($('printMeta')) {
+    const years = rows.map((r) => r.year).filter(Boolean);
+    const span = years.length ? (Math.min(...years) === Math.max(...years) ? String(Math.min(...years)) : Math.min(...years) + '–' + Math.max(...years)) : '—';
+    $('printMeta').textContent = `${fmt(n)} publications · ${span} · export du ${new Date().toLocaleDateString('fr-FR')}`;
+  }
   $('resetBtn').disabled = activeCount() === 0;
   $('resetBtn').textContent = activeCount() ? `Tout effacer (${activeCount()})` : 'Tout effacer';
+
+  if (typeof renderChips === 'function') renderChips();
+  if (typeof renderTable === 'function' && !$('viewData').hidden) renderTable();
 
   /* KPIs */
   const mix = mixOf(rows);
   const flat = (key) => new Set(rows.flatMap((r) => r[key] || []));
   const kpi = [
-    ['Publications', fmt(n), n === DATA.length ? 'publications HAL' : `sur ${fmt(DATA.length)}`,
+    ['Nombre de publications', fmt(n), n === DATA.length ? 'dépôts HAL' : `sur ${fmt(DATA.length)}`,
       'Une entrée par identifiant halID : plusieurs lignes du fichier source peuvent décrire la même publication.'],
     [mix.label, n ? pct1(mix.pct) + ' <small>%</small>' : '—', `${fmt(mix.value)} ${mix.sub}`, 'accent',
       HAS_OA
@@ -972,7 +1083,9 @@ function render() {
   const lastYear = years.length ? years[years.length - 1][0] : null;
   const maxYear = DATA.length ? Math.max(...DATA.map((r) => Number(r.year))) : null;
   const partial = lastYear && Number(lastYear) === maxYear;
-  columns($('chartYears'), years.map(([y, v]) => ({ label: y, v, partial: y === lastYear && partial })), { total: n });
+  const yearItems = years.map(([y, v]) => ({ label: y, v, partial: y === lastYear && partial }));
+  columns($('chartYears'), yearItems, { total: n });
+  CHARTS.annees = { kind: 'columns', title: 'Publications par année', items: yearItems, total: n };
   $('yearsNote').textContent = years.length >= 2 && partial
     ? `${lastYear} n’est pas une année pleine : ${fmt(years[years.length - 1][1])} publications à ce jour, contre ${fmt(years[years.length - 2][1])} en ${years[years.length - 2][0]}.`
     : (years.length === 1 ? `${lastYear} : ${fmt(years[0][1])} dépôt${years[0][1] > 1 ? 's' : ''} avec ces filtres.` : '');
@@ -1000,9 +1113,11 @@ function render() {
   if (types.length <= 2) {
     typeDonut.hidden = true;
     hbars($('legendTypes'), types.map(([t, v]) => ({ label: DOCTYPES[t] || t, v })), { total: n, unit: 'publications' });
+    CHARTS.types = { kind: 'hbars', title: 'Types de documents', items: types.map(([t, v]) => ({ label: DOCTYPES[t] || t, v })), total: n };
   } else {
     typeDonut.hidden = false;
     donut(typeDonut, $('legendTypes'), topT, fmt(types.length), 'types');
+    CHARTS.types = { kind: 'donut', title: 'Types de documents', items: topT, center: fmt(types.length), centerLabel: 'types' };
   }
 
   /* domaines */
@@ -1013,32 +1128,27 @@ function render() {
   });
   const doms = [...domMap.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8).map(([label, v]) => ({ label, v }));
   hbars($('chartDomains'), doms, { total: n });
-
-  /* pays */
-  const pays = countBy(rows, (r) => r.countries).slice(0, 10);
-  const EU = new Set(['France', 'Italy', 'Spain', 'Germany', 'Belgium', 'Netherlands', 'Czechia', 'Denmark', 'Finland', 'Poland', 'Portugal', 'Sweden', 'Austria', 'Ireland', 'Greece', 'Luxembourg', 'Slovenia', 'Slovakia', 'Romania', 'Hungary', 'Bulgaria', 'Croatia', 'Estonia', 'Latvia', 'Lithuania', 'Malta', 'Cyprus']);
-  const foreign = rows.filter((r) => r.countries.some((c) => c !== 'France')).length;
-  $('chartPays').innerHTML = pays.map(([c, v]) => `
-    <tr><td class="nm">${esc(COUNTRY(c))}</td><td class="num">${fmt(v)}</td><td class="num">${Math.round((v / (n || 1)) * 100)} %</td></tr>`).join('')
-    || '<tr><td class="nm" colspan="3">Aucune donnée</td></tr>';
-  $('stackPays').innerHTML = `<i style="width:${((n - foreign) / (n || 1)) * 100}%;background:var(--accent)"></i><i style="width:${(foreign / (n || 1)) * 100}%;background:var(--line-2)"></i>`;
-  $('paysNote').textContent = `${Math.round((foreign / (n || 1)) * 100)} % des publications associent au moins un partenaire étranger. Une publication peut avoir plusieurs pays : les parts ne s’additionnent pas à 100 %.`;
+  CHARTS.domaines = { kind: 'hbars', title: 'Domaines HAL', items: doms, total: n };
 
   /* villes */
   const cities = countBy(rows, (r) => r.cities).slice(0, 10).map(([c, v]) => ({ label: c, v }));
   hbars($('chartCities'), cities, { total: n, unit: 'publications' });
+  CHARTS.villes = { kind: 'hbars', title: 'Villes', items: cities, total: n };
 
   /* labos */
   const labs = countBy(rows, (r) => r.labs).slice(0, 10).map(([l, v]) => ({ label: l, v }));
   hbars($('chartLabs'), labs, { total: n, unit: 'publications' });
+  CHARTS.laboratoires = { kind: 'hbars', title: 'Laboratoires', items: labs, total: n };
 
   /* organismes */
   const orgs = countBy(rows, (r) => r.orgs).slice(0, 8).map(([o, v]) => ({ label: shortOrg(o), v }));
   hbars($('chartOrgs'), orgs, { total: n, unit: 'publications' });
+  CHARTS.organismes = { kind: 'hbars', title: 'Organismes', items: orgs, total: n };
 
   /* mots-clés */
   const kws = countBy(rows, (r) => r.keywords).slice(0, 30).map(([k, v]) => ({ label: k, v }));
   cloud($('chartKeywords'), kws, { total: n });
+  CHARTS['mots-cles'] = { kind: 'cloud', title: 'Mots-clés', items: kws, total: n };
 
   /* carte + réseau */
   buildWorld($('worldWrap'), rows);
@@ -1227,9 +1337,12 @@ function showView(v) {
   VIEW = v;
   $('viewOv').hidden = v !== 'ov';
   $('viewGeo').hidden = v !== 'geo';
+  if ($('viewData')) $('viewData').hidden = v !== 'data';
   $('vOv').setAttribute('aria-pressed', String(v === 'ov'));
   $('vMap').setAttribute('aria-pressed', String(v === 'geo'));
+  if ($('vData')) $('vData').setAttribute('aria-pressed', String(v === 'data'));
   if (v === 'geo') render();
+  if (v === 'data' && typeof renderTable === 'function') renderTable();
 }
 
 function applyTheme(t) {
@@ -1250,6 +1363,8 @@ function bind() {
   $('vOv').addEventListener('click', () => showView('ov'));
   $('vMap').addEventListener('click', () => showView('geo'));
   if (location.hash === '#carte') showView('geo');
+  if (location.hash === '#donnees') showView('data');
+  if (typeof bindExtras === 'function') bindExtras();
 
   $('themeBtn').addEventListener('click', () => {
     applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
@@ -1296,6 +1411,7 @@ function normalize(raw) {
 async function boot() {
   const slug = slugFromPath();
   CFG = COLLECTIONS[slug] || { title: 'Tableau de bord', collection: slug, eyebrow: 'Inria DataLake · HAL' };
+  CFG.slug = slug;
 
   try {
     const cfgRes = await fetch('dashboard.json', { cache: 'no-store' });
@@ -1313,6 +1429,10 @@ async function boot() {
   $('eyebrow').textContent = CFG.eyebrow || 'Inria DataLake · HAL';
   $('title').innerHTML = esc(CFG.title || 'Tableau de bord') + ' <em id="suffix"></em>';
   document.title = (CFG.title || 'Tableau de bord') + ' — ' + (CFG.collection || 'HAL');
+
+  const bl = $('brandLink');
+  if (bl) bl.href = CFG.halUrl || 'https://inria.hal.science/search/index/?q=*&collection=' + (CFG.halCollection || String(slug).toUpperCase());
+  if ($('printTitle')) $('printTitle').textContent = (CFG.title || 'Tableau de bord') + ' — ' + (CFG.collection || 'HAL');
 
   let data;
   try {
@@ -1354,6 +1474,19 @@ async function boot() {
     ];
   $('caveats').innerHTML = caveats.map((c) => `<li>${esc(c)}</li>`).join('');
 
+  // période par défaut : les deux dernières années, en écartant une année de
+  // tête très incomplète (2027 avec trois dépôts, par exemple)
+  const yrs = uniq(DATA.map((r) => String(r.year)).filter(Boolean)).sort((a, b) => Number(a) - Number(b));
+  const yCount = {};
+  DATA.forEach((r) => { yCount[r.year] = (yCount[r.year] || 0) + 1; });
+  const list = yrs.slice();
+  while (list.length > 2) {
+    const last = Number(yCount[list[list.length - 1]] || 0);
+    const prev = Number(yCount[list[list.length - 2]] || 0);
+    if (prev && last < prev * 0.1) list.pop(); else break;
+  }
+  list.slice(-2).forEach((y) => state.years.add(y));
+
   buildFacets();
   bind();
   render();
@@ -1361,6 +1494,455 @@ async function boot() {
 
 try { applyTheme(localStorage.getItem('agroeconum-theme') || 'light'); } catch (e) { applyTheme('light'); }
 boot();
+
+'use strict';
+
+/* ------------------------------------------------------------------
+   Compléments : vue Données, exports, mots-clés cliquables
+   ------------------------------------------------------------------ */
+
+const TABLE_COLS = [
+  ['halId', 'Identifiant HAL'],
+  ['year', 'Année'],
+  ['type', 'Type de document'],
+  ['authors', 'Auteurs'],
+  ['labs', 'Structures'],
+  ['city', 'Ville'],
+  ['country', 'Pays'],
+  ['domains', 'Domaines'],
+  ['keywords', 'Mots-clés'],
+  ['statut', HAS_OA ? 'Accès ouvert' : 'Rattachement']
+];
+
+const picked = new Set();
+let TABLE_LIMIT = 200;
+
+function visibleRows() { return DATA.filter(matches); }
+
+function exportRows() {
+  const rows = visibleRows();
+  return picked.size ? rows.filter((r) => picked.has(r.halId)) : rows;
+}
+
+function cellValue(r, key) {
+  if (key === 'type') return DOCTYPES[r.type] || r.type;
+  if (key === 'authors') return r.authorList.join(', ');
+  if (key === 'labs') return r.labs.join(' · ');
+  if (key === 'city') return r.cities.join(' · ');
+  if (key === 'country') return r.countries.map(COUNTRY).join(' · ');
+  if (key === 'domains') return uniq(r.domains.map(DOMAIN)).filter(Boolean).join(' · ');
+  if (key === 'keywords') return r.keywords.join(' · ');
+  if (key === 'statut') return HAS_OA ? (r.openAccess ? 'Accès ouvert' : 'Accès restreint') : (r.inria ? 'Inria' : 'Hors Inria');
+  return r[key] == null ? '' : String(r[key]);
+}
+
+/* ---------- vue Données ---------- */
+
+function renderTable() {
+  const wrap = $('tableWrap');
+  if (!wrap) return;
+  const rows = visibleRows();
+  const shown = rows.slice(0, TABLE_LIMIT);
+  const head = `<tr><th class="chk"><input type="checkbox" id="pickAll" aria-label="Tout sélectionner"></th>${
+    TABLE_COLS.map(([, label]) => `<th>${esc(label)}</th>`).join('')}</tr>`;
+  const body = shown.map((r) => `<tr>
+      <td class="chk"><input type="checkbox" data-id="${esc(r.halId)}"${picked.has(r.halId) ? ' checked' : ''} aria-label="Sélectionner ${esc(r.halId)}"></td>
+      ${TABLE_COLS.map(([k]) => {
+        const v = cellValue(r, k);
+        if (k === 'halId') return `<td class="mono"><a href="https://hal.science/${esc(r.halId)}" target="_blank" rel="noopener">${esc(r.halId)}</a></td>`;
+        return `<td title="${esc(v)}">${esc(v)}</td>`;
+      }).join('')}
+    </tr>`).join('');
+
+  wrap.innerHTML = `<div class="tbl-scroll"><table class="dtbl"><thead>${head}</thead><tbody>${body || `<tr><td colspan="${TABLE_COLS.length + 1}" class="empty-note">Aucune publication avec ces filtres</td></tr>`}</tbody></table></div>`;
+
+  const more = $('tableMore');
+  if (more) {
+    more.hidden = rows.length <= TABLE_LIMIT;
+    more.textContent = `Afficher ${fmt(Math.min(200, rows.length - TABLE_LIMIT))} lignes de plus (${fmt(rows.length - TABLE_LIMIT)} restantes)`;
+  }
+  const count = $('tableCount');
+  if (count) count.innerHTML = `<b>${fmt(rows.length)}</b> publication${rows.length > 1 ? 's' : ''}${picked.size ? ` · <b>${fmt(picked.size)}</b> sélectionnée${picked.size > 1 ? 's' : ''}` : ''}`;
+
+  const all = $('pickAll');
+  if (all) {
+    all.checked = shown.length > 0 && shown.every((r) => picked.has(r.halId));
+    all.indeterminate = !all.checked && shown.some((r) => picked.has(r.halId));
+  }
+  renderChips();
+}
+
+function renderChips() {
+  const box = $('chips');
+  if (!box) return;
+  const chips = [];
+  state.years.forEach((v) => chips.push(['years', 'Année', v]));
+  state.types.forEach((v) => chips.push(['types', 'Type', DOCTYPES[v] || v]));
+  state.labs.forEach((v) => chips.push(['labs', 'Structure', v]));
+  state.pays.forEach((v) => chips.push(['pays', 'Pays', COUNTRY(v)]));
+  state.authors.forEach((v) => chips.push(['authors', 'Auteur', v]));
+  state.kw.forEach((v) => chips.push(['kw', 'Mot-clé', v]));
+  box.innerHTML = chips.length
+    ? chips.map(([k, n, v]) => `<button class="chip" type="button" data-k="${k}" data-v="${esc(v)}" title="Retirer ce filtre"><span>${esc(n)} : ${esc(v)}</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 3l-6 6"/></svg></button>`).join('')
+    : '<span class="empty-note">Aucun filtre actif.</span>';
+}
+
+function togglePick(id, on) {
+  if (on) picked.add(id); else picked.delete(id);
+  renderTable();
+}
+
+/* ---------- exports ---------- */
+
+function download(blob, name) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+}
+
+function stamp() {
+  const d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+
+function exportCSV() {
+  const rows = exportRows();
+  const head = TABLE_COLS.map(([, l]) => l);
+  const lines = [head].concat(rows.map((r) => TABLE_COLS.map(([k]) => cellValue(r, k))));
+  const csv = lines.map((cols) => cols.map((c) => '"' + String(c).replace(/"/g, '""') + '"').join(';')).join('\r\n');
+  download(new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' }), `publications-${CFG.slug || 'hal'}-${stamp()}.csv`);
+}
+
+/* xlsx minimal : archive zip « stored » + une feuille en chaînes inline */
+const CRC_TABLE = (() => {
+  const t = new Uint32Array(256);
+  for (let n = 0; n < 256; n++) {
+    let c = n;
+    for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+    t[n] = c >>> 0;
+  }
+  return t;
+})();
+
+function crc32(bytes) {
+  let c = 0xffffffff;
+  for (let i = 0; i < bytes.length; i++) c = CRC_TABLE[(c ^ bytes[i]) & 0xff] ^ (c >>> 8);
+  return (c ^ 0xffffffff) >>> 0;
+}
+
+function zipStore(files) {
+  const enc = new TextEncoder();
+  const chunks = [];
+  const central = [];
+  let offset = 0;
+  files.forEach((f) => {
+    const name = enc.encode(f.name);
+    const data = f.data;
+    const crc = crc32(data);
+    const local = new Uint8Array(30 + name.length);
+    const dv = new DataView(local.buffer);
+    dv.setUint32(0, 0x04034b50, true);
+    dv.setUint16(4, 20, true);
+    dv.setUint16(6, 0, true);
+    dv.setUint16(8, 0, true);
+    dv.setUint16(10, 0, true);
+    dv.setUint16(12, 0x21, true);
+    dv.setUint32(14, crc, true);
+    dv.setUint32(18, data.length, true);
+    dv.setUint32(22, data.length, true);
+    dv.setUint16(26, name.length, true);
+    dv.setUint16(28, 0, true);
+    local.set(name, 30);
+    chunks.push(local, data);
+    const cd = new Uint8Array(46 + name.length);
+    const cv = new DataView(cd.buffer);
+    cv.setUint32(0, 0x02014b50, true);
+    cv.setUint16(4, 20, true);
+    cv.setUint16(6, 20, true);
+    cv.setUint16(8, 0, true);
+    cv.setUint16(10, 0, true);
+    cv.setUint16(12, 0, true);
+    cv.setUint16(14, 0x21, true);
+    cv.setUint32(16, crc, true);
+    cv.setUint32(20, data.length, true);
+    cv.setUint32(24, data.length, true);
+    cv.setUint16(28, name.length, true);
+    cv.setUint32(42, offset, true);
+    cd.set(name, 46);
+    central.push(cd);
+    offset += local.length + data.length;
+  });
+  const centralSize = central.reduce((s, c) => s + c.length, 0);
+  const end = new Uint8Array(22);
+  const ev = new DataView(end.buffer);
+  ev.setUint32(0, 0x06054b50, true);
+  ev.setUint16(8, files.length, true);
+  ev.setUint16(10, files.length, true);
+  ev.setUint32(12, centralSize, true);
+  ev.setUint32(16, offset, true);
+  return new Blob([...chunks, ...central, end], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+}
+
+function xmlEsc(s) {
+  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+function colName(i) {
+  let s = '';
+  let n = i;
+  do { s = String.fromCharCode(65 + (n % 26)) + s; n = Math.floor(n / 26) - 1; } while (n >= 0);
+  return s;
+}
+
+function buildXLSXBlob() {
+  const rows = exportRows();
+  const table = [TABLE_COLS.map(([, l]) => l)].concat(rows.map((r) => TABLE_COLS.map(([k]) => cellValue(r, k))));
+  const sheet = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+    '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>' +
+    table.map((cols, ri) => `<row r="${ri + 1}">` + cols.map((v, ci) => {
+      const ref = colName(ci) + (ri + 1);
+      return `<c r="${ref}" t="inlineStr"><is><t xml:space="preserve">${xmlEsc(v)}</t></is></c>`;
+    }).join('') + '</row>').join('') +
+    '</sheetData></worksheet>';
+  const enc = new TextEncoder();
+  const files = [
+    { name: '[Content_Types].xml', data: enc.encode('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>') },
+    { name: '_rels/.rels', data: enc.encode('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>') },
+    { name: 'xl/workbook.xml', data: enc.encode('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Publications" sheetId="1" r:id="rId1"/></sheets></workbook>') },
+    { name: 'xl/_rels/workbook.xml.rels', data: enc.encode('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>') },
+    { name: 'xl/worksheets/sheet1.xml', data: enc.encode(sheet) }
+  ];
+  return zipStore(files);
+}
+
+function exportXLSX() {
+  download(buildXLSXBlob(), `publications-${CFG.slug || 'hal'}-${stamp()}.xlsx`);
+}
+
+function exportPDF() {
+  document.body.classList.add('printing');
+  window.print();
+  setTimeout(() => document.body.classList.remove('printing'), 800);
+}
+
+/* ---------- export PNG d'une carte ---------- */
+
+function cssColor(name, fallback) {
+  const v = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  return v || fallback;
+}
+
+function xesc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+function cut(s, n) { s = String(s); return s.length > n ? s.slice(0, n - 1) + '…' : s; }
+
+function chartSVG(cfg) {
+  const ink = cssColor('--ink', '#111'), muted = cssColor('--muted', '#666'), grid = cssColor('--grid', '#eee');
+  const accent = cssColor('--accent', '#3e9fb5'), accent2 = cssColor('--accent-2', '#126c81');
+  const panel = cssColor('--panel', '#fff'), line = cssColor('--line', '#ddd');
+  const font = 'Geist, system-ui, -apple-system, Segoe UI, sans-serif';
+  const W = 640, pad = 20, top = 52;
+  const total = cfg.total || 0;
+  const share = (v) => (total ? Math.round((v / total) * 100) + ' %' : '');
+  const items = cfg.items || [];
+  let body = '';
+  let H = top + 40;
+
+  if (cfg.kind === 'hbars') {
+    const rowH = 34;
+    const max = Math.max(1, ...items.map((i) => i.v));
+    body = items.map((it, i) => {
+      const y = top + i * rowH;
+      const bw = (W - pad * 2) * (it.v / max);
+      return `<text x="${pad}" y="${y + 12}" font-size="12.5" fill="${ink}" font-family="${font}">${xesc(cut(it.label, 44))}</text>
+        <text x="${W - pad}" y="${y + 12}" font-size="11.5" fill="${muted}" text-anchor="end" font-family="${font}">${fmt(it.v)}${total ? ' · ' + share(it.v) : ''}</text>
+        <rect x="${pad}" y="${y + 18}" width="${W - pad * 2}" height="6" rx="3" fill="${grid}"/>
+        <rect x="${pad}" y="${y + 18}" width="${Math.max(2, bw)}" height="6" rx="3" fill="${i === 0 ? accent2 : accent}"/>`;
+    }).join('');
+    H = top + items.length * rowH + 10;
+  } else if (cfg.kind === 'columns') {
+    const chartH = 150, n = Math.max(1, items.length);
+    const colW = (W - pad * 2) / n;
+    const max = Math.max(1, ...items.map((i) => i.v));
+    body = items.map((it, i) => {
+      const x = pad + i * colW + colW * 0.18;
+      const w = colW * 0.64;
+      const h = Math.max(3, (it.v / max) * chartH);
+      const y = top + chartH - h;
+      return `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx="4" fill="${accent}"/>
+        <text x="${(x + w / 2).toFixed(1)}" y="${(y - 7).toFixed(1)}" font-size="12" font-weight="600" fill="${ink}" text-anchor="middle" font-family="${font}">${fmt(it.v)}</text>
+        <text x="${(x + w / 2).toFixed(1)}" y="${(top + chartH + 18)}" font-size="11.5" fill="${muted}" text-anchor="middle" font-family="${font}">${xesc(it.label)}</text>`;
+    }).join('');
+    H = top + chartH + 34;
+  } else if (cfg.kind === 'donut') {
+    const cx = 130, cy = top + 96, r = 62, sw = 18, C = 2 * Math.PI * r;
+    let off = 0;
+    const rings = items.map((it, i) => {
+      const len = (it.v / (total || 1)) * C;
+      const col = i === 0 ? accent : i === 1 ? cssColor('--line-2', '#ccd') : cssColor('--ramp-' + Math.min(8, i + 3), '#99b');
+      const seg = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${col}" stroke-width="${sw}" stroke-dasharray="${len.toFixed(1)} ${(C - len).toFixed(1)}" stroke-dashoffset="${(-off).toFixed(1)}"/>`;
+      off += len;
+      return seg;
+    }).join('');
+    const legend = items.map((it, i) => {
+      const y = top + 40 + i * 26;
+      const col = i === 0 ? accent : i === 1 ? cssColor('--line-2', '#ccd') : cssColor('--ramp-' + Math.min(8, i + 3), '#99b');
+      return `<rect x="270" y="${y - 8}" width="9" height="9" rx="2" fill="${col}"/>
+        <text x="288" y="${y}" font-size="12" fill="${ink}" font-family="${font}">${xesc(cut(it.label, 30))}</text>
+        <text x="${W - pad}" y="${y}" font-size="11.5" fill="${muted}" text-anchor="end" font-family="${font}">${fmt(it.v)} · ${share(it.v)}</text>`;
+    }).join('');
+    body = `<g transform="rotate(-90 ${cx} ${cy})">${rings}</g>
+      <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${grid}" stroke-width="${sw}" stroke-dasharray="0 0" opacity="0"/>
+      <text x="${cx}" y="${cy + 4}" font-size="26" font-weight="600" fill="${ink}" text-anchor="middle" font-family="${font}">${xesc(cfg.center || '')}</text>
+      <text x="${cx}" y="${cy + 24}" font-size="10.5" fill="${muted}" text-anchor="middle" font-family="${font}">${xesc(cfg.centerLabel || '')}</text>
+      ${legend}`;
+    H = top + Math.max(200, items.length * 26 + 60);
+  } else if (cfg.kind === 'cloud') {
+    const max = items[0] ? items[0].v : 1, min = items[items.length - 1] ? items[items.length - 1].v : 0;
+    let x = pad, y = top + 24, lineH = 0;
+    const words = items.map((it) => {
+      const t = max === min ? 0.5 : (it.v - min) / (max - min);
+      const size = 13 + t * 15;
+      const w = cut(it.label, 26).length * size * 0.54;
+      if (x + w > W - pad) { x = pad; y += lineH + 12; lineH = 0; }
+      const s = `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-size="${size.toFixed(1)}" font-weight="500" fill="${cssColor('--ramp-' + Math.max(1, 8 - Math.round(t * 6)), accent)}" font-family="${font}">${xesc(cut(it.label, 26))}</text>`;
+      x += w + 14;
+      lineH = Math.max(lineH, size);
+      return s;
+    }).join('');
+    body = words;
+    H = y + 30;
+  }
+
+  const foot = `${CFG.collection || 'HAL'} · ${new Date().toLocaleDateString('fr-FR')}`;
+  return {
+    w: W,
+    h: H + 26,
+    text: `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H + 26}" viewBox="0 0 ${W} ${H + 26}">
+      <rect width="${W}" height="${H + 26}" fill="${panel}"/>
+      <text x="${pad}" y="30" font-size="14" font-weight="600" fill="${ink}" font-family="${font}">${xesc(cfg.title || '')}</text>
+      ${body}
+      <text x="${pad}" y="${H + 14}" font-size="10.5" fill="${muted}" font-family="${font}">${xesc(foot)}</text>
+      <line x1="0" y1="${H + 2}" x2="${W}" y2="${H + 2}" stroke="${line}" stroke-width="1"/>
+    </svg>`
+  };
+}
+
+function svgFromNode(node) {
+  const accent = cssColor('--accent', '#3e9fb5');
+  const ink = cssColor('--ink', '#111');
+  const panel = cssColor('--panel', '#fff');
+  const line2 = cssColor('--line-2', '#cfd6d9');
+  const soft = cssColor('--accent-soft', '#eaf4f7');
+  const font = 'Geist, system-ui, -apple-system, Segoe UI, sans-serif';
+  const vb = (node.getAttribute('viewBox') || '').trim().split(/[\s,]+/).map(Number);
+  const w = vb.length === 4 && vb[2] ? vb[2] : node.clientWidth || 720;
+  const h = vb.length === 4 && vb[3] ? vb[3] : node.clientHeight || 340;
+
+  const clone = node.cloneNode(true);
+  clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+  clone.setAttribute('width', w);
+  clone.setAttribute('height', h);
+
+  const style = document.createElementNS('http://www.w3.org/2000/svg', 'style');
+  style.textContent = `
+    .land, .wland { fill: ${soft}; stroke: ${line2}; stroke-width: 1; }
+    .dot, .wdot, .n { fill: ${accent}; }
+    .halo, .whalo { fill: ${accent}; opacity: .16; }
+    .n { opacity: .9; }
+    .map-svg text, .world-svg text, .net-svg text, .maplab, .wlab, .netlab {
+      font-family: ${font}; font-weight: 600; fill: ${ink};
+      paint-order: stroke; stroke: ${panel}; stroke-width: 3px; stroke-linejoin: round;
+    }
+    .maplab { font-size: 9.5px; }
+    .wlab { font-size: 10px; }
+    .netlab { font-size: 10px; }
+    .net-svg line { stroke: ${ink}; opacity: .16; }
+  `;
+  clone.insertBefore(style, clone.firstChild);
+  return { w, h, text: clone.outerHTML };
+}
+
+function exportPNG(card, slug) {
+  const cfg = typeof CHARTS !== 'undefined' ? CHARTS[slug] : null;
+  // on écarte les petites icônes de la barre de carte
+  const svgEl = card ? [...card.querySelectorAll('svg')].find((s) => !s.closest('button')) : null;
+  let art;
+  if (cfg) art = chartSVG(cfg);
+  else if (svgEl) art = svgFromNode(svgEl);
+  else return;
+
+  const img = new Image();
+  img.onload = () => {
+    const scale = 2;
+    const canvas = document.createElement('canvas');
+    canvas.width = art.w * scale;
+    canvas.height = art.h * scale;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = cssColor('--panel', '#fff');
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.setTransform(scale, 0, 0, scale, 0, 0);
+    ctx.drawImage(img, 0, 0, art.w, art.h);
+    canvas.toBlob((b) => { if (b) download(b, `${slug}-${CFG.slug || 'hal'}-${stamp()}.png`); }, 'image/png');
+  };
+  img.onerror = () => alert('Export PNG indisponible dans ce navigateur.');
+  img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(art.text);
+}
+
+/* ---------- câblage ---------- */
+
+function bindExtras() {
+  const view = $('viewData');
+  if (view) bindTips(view);
+
+  $('vData').addEventListener('click', () => showView('data'));
+
+  $('tableWrap').addEventListener('change', (e) => {
+    const t = e.target;
+    if (t.id === 'pickAll') {
+      const rows = visibleRows().slice(0, TABLE_LIMIT);
+      rows.forEach((r) => (t.checked ? picked.add(r.halId) : picked.delete(r.halId)));
+      renderTable();
+    } else if (t.dataset.id) {
+      togglePick(t.dataset.id, t.checked);
+    }
+  });
+
+  $('tableMore').addEventListener('click', () => { TABLE_LIMIT += 200; renderTable(); });
+
+  $('chips').addEventListener('click', (e) => {
+    const b = e.target.closest('.chip');
+    if (!b) return;
+    const k = b.dataset.k;
+    if (k === 'kw') state.kw.clear(); else state[k].delete(b.dataset.v);
+    syncFacets();
+    render();
+  });
+
+  $('csvBtn').addEventListener('click', exportCSV);
+  $('xlsxBtn').addEventListener('click', exportXLSX);
+  $('pdfBtn').addEventListener('click', exportPDF);
+  $('pdfTop').addEventListener('click', exportPDF);
+
+  document.querySelectorAll('[data-png]').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      const card = e.currentTarget.closest('.card');
+      exportPNG(card, btn.dataset.png);
+    });
+  });
+
+  $('chartKeywords').addEventListener('click', (e) => {
+    const s = e.target.closest('span[data-kw]');
+    if (!s) return;
+    state.kw.clear();
+    state.kw.add(s.dataset.kw);
+    syncFacets();
+    render();
+    showView('data');
+  });
+}
 </script>
 <div class="tip" id="tip" hidden></div>
 </body>

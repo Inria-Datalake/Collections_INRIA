@@ -12,7 +12,10 @@
 <header class="topbar">
   <div class="brand">
     <span class="mark"></span>
-    <span id="brandName">AGROECONUM</span>
+    <a class="brand-link" id="brandLink" href="#" target="_blank" rel="noopener" title="Voir la collection sur HAL">
+      <span id="brandName">AGROECONUM</span>
+      <svg class="ext" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 4h6v6"/><path d="M20 4l-8.5 8.5"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>
+    </a>
     <span class="sub">Inria DataLake · HAL</span>
   </div>
   <div class="topbar-right">
@@ -22,14 +25,23 @@
     <div class="seg" role="group" aria-label="Vue">
       <button type="button" id="vOv" aria-pressed="true">Vue d’ensemble</button>
       <button type="button" id="vMap" aria-pressed="false">Carte &amp; réseau</button>
+      <button type="button" id="vData" aria-pressed="false">Données</button>
     </div>
     <span class="pill" id="countPill"><b>—</b></span>
+    <button class="icon-btn" id="pdfTop" type="button" title="Exporter en PDF" aria-label="Exporter en PDF">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v11"/><path d="M7.5 10.5L12 15l4.5-4.5"/><path d="M4 18.5h16"/></svg>
+    </button>
     <button class="icon-btn" id="themeBtn" type="button" title="Passer en thème sombre" aria-label="Changer de thème">
       <svg id="iconSun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.2 5.2l1.6 1.6M17.2 17.2l1.6 1.6M18.8 5.2l-1.6 1.6M6.8 17.2l-1.6 1.6"/></svg>
       <svg id="iconMoon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" hidden><path d="M20.5 14.2A8.6 8.6 0 1 1 9.8 3.5a6.8 6.8 0 0 0 10.7 10.7z"/></svg>
     </button>
   </div>
 </header>
+
+<div class="print-head" id="printHead">
+  <div class="print-title" id="printTitle">Tableau de bord</div>
+  <div class="print-meta" id="printMeta"></div>
+</div>
 
 <div class="shell">
   <aside class="filters" id="filters" aria-label="Filtres">
@@ -59,13 +71,13 @@
 
       <div class="grid">
         <section class="card w7">
-          <div class="card-head"><h2 class="card-title">Publications par année</h2><span class="card-sub">dépôts HAL</span></div>
+          <div class="card-head"><h2 class="card-title">Publications par année</h2><button class="icon-btn sm png" data-png="annees" type="button" title="Exporter ce graphique en PNG" aria-label="Exporter Publications par année en PNG"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.6"/><path d="M21 16l-5-5-6 6"/></svg></button><span class="card-sub">dépôts HAL</span></div>
           <div class="cols" id="chartYears"></div>
           <p class="card-note" id="yearsNote"></p>
         </section>
 
         <section class="card w5">
-          <div class="card-head"><h2 class="card-title" id="mixTitle">Rattachement Inria</h2><span class="card-sub" id="mixSub">part des publications</span></div>
+          <div class="card-head"><h2 class="card-title" id="mixTitle">Rattachement Inria</h2><button class="icon-btn sm png" data-png="acces" type="button" title="Exporter ce graphique en PNG" aria-label="Exporter en PNG"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.6"/><path d="M21 16l-5-5-6 6"/></svg></button><span class="card-sub" id="mixSub">part des publications</span></div>
           <div class="donut-wrap">
             <div class="donut" id="chartInria"></div>
             <div class="legend" id="legendInria"></div>
@@ -73,7 +85,7 @@
         </section>
 
         <section class="card w4">
-          <div class="card-head"><h2 class="card-title">Types de documents</h2><span class="card-sub">catégories HAL</span></div>
+          <div class="card-head"><h2 class="card-title">Types de documents</h2><button class="icon-btn sm png" data-png="types" type="button" title="Exporter ce graphique en PNG" aria-label="Exporter Types de documents en PNG"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.6"/><path d="M21 16l-5-5-6 6"/></svg></button><span class="card-sub">catégories HAL</span></div>
           <div class="donut-wrap">
             <div class="donut" id="chartTypes"></div>
             <div class="legend" id="legendTypes"></div>
@@ -81,37 +93,27 @@
         </section>
 
         <section class="card w4">
-          <div class="card-head"><h2 class="card-title">Domaines HAL</h2><span class="card-sub">couverture thématique</span></div>
+          <div class="card-head"><h2 class="card-title">Domaines HAL</h2><button class="icon-btn sm png" data-png="domaines" type="button" title="Exporter ce graphique en PNG" aria-label="Exporter Domaines HAL en PNG"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.6"/><path d="M21 16l-5-5-6 6"/></svg></button><span class="card-sub">couverture thématique</span></div>
           <div class="hbars" id="chartDomains"></div>
         </section>
 
-        <section class="card w4">
-          <div class="card-head"><h2 class="card-title">Pays partenaires</h2><span class="card-sub">affiliation déclarée</span></div>
-          <table class="tbl">
-            <thead><tr><th>Pays</th><th class="num">Dépôts</th><th class="num">Part</th></tr></thead>
-            <tbody id="chartPays"></tbody>
-          </table>
-          <div class="stack" id="stackPays" aria-hidden="true"></div>
-          <p class="card-note" id="paysNote"></p>
-        </section>
-
         <section class="card">
-          <div class="card-head"><h2 class="card-title">Villes</h2><span class="card-sub">top 10</span></div>
+          <div class="card-head"><h2 class="card-title">Villes</h2><button class="icon-btn sm png" data-png="villes" type="button" title="Exporter ce graphique en PNG" aria-label="Exporter Villes en PNG"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.6"/><path d="M21 16l-5-5-6 6"/></svg></button><span class="card-sub">top 10</span></div>
           <div class="hbars" id="chartCities"></div>
         </section>
 
         <section class="card">
-          <div class="card-head"><h2 class="card-title">Laboratoires</h2><span class="card-sub">top 10</span></div>
+          <div class="card-head"><h2 class="card-title">Laboratoires</h2><button class="icon-btn sm png" data-png="laboratoires" type="button" title="Exporter ce graphique en PNG" aria-label="Exporter Laboratoires en PNG"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.6"/><path d="M21 16l-5-5-6 6"/></svg></button><span class="card-sub">top 10</span></div>
           <div class="hbars" id="chartLabs"></div>
         </section>
 
         <section class="card">
-          <div class="card-head"><h2 class="card-title">Organismes</h2><span class="card-sub">top 8</span></div>
+          <div class="card-head"><h2 class="card-title">Organismes</h2><button class="icon-btn sm png" data-png="organismes" type="button" title="Exporter ce graphique en PNG" aria-label="Exporter Organismes en PNG"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.6"/><path d="M21 16l-5-5-6 6"/></svg></button><span class="card-sub">top 8</span></div>
           <div class="hbars" id="chartOrgs"></div>
         </section>
 
         <section class="card">
-          <div class="card-head"><h2 class="card-title">Mots-clés</h2><span class="card-sub">30 termes les plus fréquents</span></div>
+          <div class="card-head"><h2 class="card-title">Mots-clés</h2><button class="icon-btn sm png" data-png="mots-cles" type="button" title="Exporter ce graphique en PNG" aria-label="Exporter Mots-clés en PNG"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.6"/><path d="M21 16l-5-5-6 6"/></svg></button><span class="card-sub">30 termes les plus fréquents</span></div>
           <div class="cloud" id="chartKeywords"></div>
         </section>
 
@@ -124,6 +126,32 @@
       </div>
     </div>
 
+    <div class="view" id="viewData" hidden>
+      <div class="head">
+        <div class="eyebrow">Données</div>
+        <h1>Le tableau des publications</h1>
+        <p class="lede">Une ligne par dépôt HAL, avec les métadonnées de la collection. Cochez des lignes pour n’exporter que celles-là, ou exportez tout le périmètre filtré.</p>
+      </div>
+
+      <div class="toolbar">
+        <div class="chips" id="chips"></div>
+        <div class="toolbar-right">
+          <span class="pill" id="tableCount"></span>
+          <button class="btn" id="csvBtn" type="button">CSV</button>
+          <button class="btn" id="xlsxBtn" type="button">Excel</button>
+          <button class="btn" id="pdfBtn" type="button">PDF</button>
+        </div>
+      </div>
+
+      <section class="card w12">
+        <div id="tableWrap"></div>
+        <button class="btn ghost" id="tableMore" type="button" hidden></button>
+        <p class="card-note">Métadonnées alignées sur la nomenclature HAL (<a href="https://inria.hal.science/help/information" target="_blank" rel="noopener">aide HAL</a>).</p>
+      </section>
+
+      <div class="foot" id="footData"></div>
+    </div>
+
     <div class="view" id="viewGeo" hidden>
       <div class="head">
         <div class="eyebrow">Carte &amp; réseau</div>
@@ -133,20 +161,20 @@
 
       <div class="grid">
         <section class="card w12">
-          <div class="card-head"><h2 class="card-title">Carte du monde</h2><span class="card-sub">pays d’affiliation</span></div>
+          <div class="card-head"><h2 class="card-title">Carte du monde</h2><button class="icon-btn sm png" data-png="monde" type="button" title="Exporter ce graphique en PNG" aria-label="Exporter Carte du monde en PNG"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.6"/><path d="M21 16l-5-5-6 6"/></svg></button><span class="card-sub">pays d’affiliation</span></div>
           <div id="worldWrap"></div>
           <p class="card-note" id="worldNote"></p>
         </section>
 
         <section class="card">
-          <div class="card-head"><h2 class="card-title">Villes de publication</h2><span class="card-sub">France</span></div>
+          <div class="card-head"><h2 class="card-title">Villes de publication</h2><button class="icon-btn sm png" data-png="carte-france" type="button" title="Exporter ce graphique en PNG" aria-label="Exporter Villes de publication en PNG"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.6"/><path d="M21 16l-5-5-6 6"/></svg></button><span class="card-sub">France</span></div>
           <div id="mapWrap"></div>
           <p class="card-note" id="mapLede"></p>
           <p class="card-note" id="mapNote"></p>
         </section>
 
         <section class="card">
-          <div class="card-head"><h2 class="card-title">Réseau de co-signature</h2><span class="card-sub">auteurs</span></div>
+          <div class="card-head"><h2 class="card-title">Réseau de co-signature</h2><button class="icon-btn sm png" data-png="reseau" type="button" title="Exporter ce graphique en PNG" aria-label="Exporter Réseau de co-signature en PNG"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.6"/><path d="M21 16l-5-5-6 6"/></svg></button><span class="card-sub">auteurs</span></div>
           <div id="netWrap"></div>
           <p class="card-note" id="netLede"></p>
         </section>

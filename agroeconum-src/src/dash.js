@@ -105,10 +105,13 @@ function DOMAIN(d) {
   return DOMAIN_FR[key] || key;
 }
 const DOCTYPES = {
-  COMM: 'Communication', POSTER: 'Poster', ART: 'Article', UNDEFINED: 'Non défini', OTHER: 'Autre',
-  MEM: 'Mémoire', SOFTWARE: 'Logiciel', LECTURE: 'Cours', VIDEO: 'Vidéo', PRESCONF: 'Présentation',
-  BLOG: 'Billet de blog', REPORT: 'Rapport', COUV: 'Couverture', THESE: 'Thèse', HDR: 'HDR',
-  OUVRAGE: 'Ouvrage', DOUV: 'Direction d’ouvrage'
+  ART: 'Article dans une revue', COMM: 'Communication dans un congrès', POSTER: 'Poster',
+  COUV: 'Chapitre d’ouvrage', OUV: 'Ouvrage', DOUV: 'Direction d’ouvrage', BOOK: 'Livre',
+  ISSUE: 'Numéro de revue', PATENT: 'Brevet', THESE: 'Thèse', HDR: 'Habilitation à diriger des recherches',
+  MEM: 'Mémoire', REPORT: 'Rapport', UNDEFINED: 'Non défini', OTHER: 'Autre', SOFTWARE: 'Logiciel',
+  VIDEO: 'Vidéo', IMG: 'Image', SON: 'Son', MAP: 'Carte', LECTURE: 'Cours', BLOG: 'Billet de blog',
+  PRESCONF: 'Présentation dans une conférence', NOTICE: 'Notice', MANUAL: 'Manuel', TRAD: 'Traduction',
+  ETAB: 'Établissement', RELEASE: 'Logiciel (version)'
 };
 
 const ORGS = {
@@ -191,7 +194,9 @@ function bindTips(root) {
 
 /* ------------------------------------------------------------------ state */
 
-const state = { years: new Set(), types: new Set(), labs: new Set(), pays: new Set(), authors: new Set() };
+const CHARTS = {};
+
+const state = { years: new Set(), types: new Set(), labs: new Set(), pays: new Set(), authors: new Set(), kw: new Set() };
 let DATA = [];
 let HAS_OA = false;
 let HAS_INRIA = false;
@@ -208,13 +213,15 @@ function matches(r) {
   if (state.labs.size && !r.labs.some((v) => state.labs.has(v))) return false;
   if (state.pays.size && !r.countries.some((v) => state.pays.has(v))) return false;
   if (state.authors.size && !r.authorList.some((a) => state.authors.has(a))) return false;
+  if (state.kw.size && ![...state.kw].every((k) => r.keywords.includes(k))) return false;
   return true;
 }
 
 /* ------------------------------------------------------------------ facets */
 
 function buildFacets() {
-  const years = countBy(DATA, (r) => String(r.year));
+  // années en ordre chronologique, pas par fréquence
+  const years = countBy(DATA, (r) => String(r.year)).sort((a, b) => Number(a[0]) - Number(b[0]));
   const types = countBy(DATA, (r) => r.type);
   const labs = countBy(DATA, (r) => r.labs);
   const pays = countBy(DATA, (r) => r.countries);
@@ -380,7 +387,7 @@ function cloud(el, items, opts) {
     const t = max === min ? 0.5 : (it.v - min) / (max - min);
     const size = 12.5 + t * 17;
     const color = RAMP[Math.min(RAMP.length - 1, Math.max(0, RAMP.length - 1 - Math.round(t * 6)))];
-    return `<span data-tip="${tipTxt(it.label, it.v, opts.total, 'publications')}" style="font-size:${size.toFixed(1)}px;color:${color}">${esc(it.label)}</span>`;
+    return `<span data-kw="${esc(it.label)}" data-tip="${tipTxt(it.label, it.v, opts.total, 'publications')}" style="font-size:${size.toFixed(1)}px;color:${color}">${esc(it.label)}</span>`;
   }).join('');
 }
 
@@ -416,14 +423,22 @@ function render() {
 
   $('countPill').innerHTML = `<b>${fmt(n)}</b>${n === DATA.length ? ' publications' : ' / ' + fmt(DATA.length)}`;
   $('lede').innerHTML = headLine(rows);
+  if ($('printMeta')) {
+    const years = rows.map((r) => r.year).filter(Boolean);
+    const span = years.length ? (Math.min(...years) === Math.max(...years) ? String(Math.min(...years)) : Math.min(...years) + '–' + Math.max(...years)) : '—';
+    $('printMeta').textContent = `${fmt(n)} publications · ${span} · export du ${new Date().toLocaleDateString('fr-FR')}`;
+  }
   $('resetBtn').disabled = activeCount() === 0;
   $('resetBtn').textContent = activeCount() ? `Tout effacer (${activeCount()})` : 'Tout effacer';
+
+  if (typeof renderChips === 'function') renderChips();
+  if (typeof renderTable === 'function' && !$('viewData').hidden) renderTable();
 
   /* KPIs */
   const mix = mixOf(rows);
   const flat = (key) => new Set(rows.flatMap((r) => r[key] || []));
   const kpi = [
-    ['Publications', fmt(n), n === DATA.length ? 'publications HAL' : `sur ${fmt(DATA.length)}`,
+    ['Nombre de publications', fmt(n), n === DATA.length ? 'dépôts HAL' : `sur ${fmt(DATA.length)}`,
       'Une entrée par identifiant halID : plusieurs lignes du fichier source peuvent décrire la même publication.'],
     [mix.label, n ? pct1(mix.pct) + ' <small>%</small>' : '—', `${fmt(mix.value)} ${mix.sub}`, 'accent',
       HAS_OA
@@ -455,7 +470,9 @@ function render() {
   const lastYear = years.length ? years[years.length - 1][0] : null;
   const maxYear = DATA.length ? Math.max(...DATA.map((r) => Number(r.year))) : null;
   const partial = lastYear && Number(lastYear) === maxYear;
-  columns($('chartYears'), years.map(([y, v]) => ({ label: y, v, partial: y === lastYear && partial })), { total: n });
+  const yearItems = years.map(([y, v]) => ({ label: y, v, partial: y === lastYear && partial }));
+  columns($('chartYears'), yearItems, { total: n });
+  CHARTS.annees = { kind: 'columns', title: 'Publications par année', items: yearItems, total: n };
   $('yearsNote').textContent = years.length >= 2 && partial
     ? `${lastYear} n’est pas une année pleine : ${fmt(years[years.length - 1][1])} publications à ce jour, contre ${fmt(years[years.length - 2][1])} en ${years[years.length - 2][0]}.`
     : (years.length === 1 ? `${lastYear} : ${fmt(years[0][1])} dépôt${years[0][1] > 1 ? 's' : ''} avec ces filtres.` : '');
@@ -483,9 +500,11 @@ function render() {
   if (types.length <= 2) {
     typeDonut.hidden = true;
     hbars($('legendTypes'), types.map(([t, v]) => ({ label: DOCTYPES[t] || t, v })), { total: n, unit: 'publications' });
+    CHARTS.types = { kind: 'hbars', title: 'Types de documents', items: types.map(([t, v]) => ({ label: DOCTYPES[t] || t, v })), total: n };
   } else {
     typeDonut.hidden = false;
     donut(typeDonut, $('legendTypes'), topT, fmt(types.length), 'types');
+    CHARTS.types = { kind: 'donut', title: 'Types de documents', items: topT, center: fmt(types.length), centerLabel: 'types' };
   }
 
   /* domaines */
@@ -496,32 +515,27 @@ function render() {
   });
   const doms = [...domMap.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8).map(([label, v]) => ({ label, v }));
   hbars($('chartDomains'), doms, { total: n });
-
-  /* pays */
-  const pays = countBy(rows, (r) => r.countries).slice(0, 10);
-  const EU = new Set(['France', 'Italy', 'Spain', 'Germany', 'Belgium', 'Netherlands', 'Czechia', 'Denmark', 'Finland', 'Poland', 'Portugal', 'Sweden', 'Austria', 'Ireland', 'Greece', 'Luxembourg', 'Slovenia', 'Slovakia', 'Romania', 'Hungary', 'Bulgaria', 'Croatia', 'Estonia', 'Latvia', 'Lithuania', 'Malta', 'Cyprus']);
-  const foreign = rows.filter((r) => r.countries.some((c) => c !== 'France')).length;
-  $('chartPays').innerHTML = pays.map(([c, v]) => `
-    <tr><td class="nm">${esc(COUNTRY(c))}</td><td class="num">${fmt(v)}</td><td class="num">${Math.round((v / (n || 1)) * 100)} %</td></tr>`).join('')
-    || '<tr><td class="nm" colspan="3">Aucune donnée</td></tr>';
-  $('stackPays').innerHTML = `<i style="width:${((n - foreign) / (n || 1)) * 100}%;background:var(--accent)"></i><i style="width:${(foreign / (n || 1)) * 100}%;background:var(--line-2)"></i>`;
-  $('paysNote').textContent = `${Math.round((foreign / (n || 1)) * 100)} % des publications associent au moins un partenaire étranger. Une publication peut avoir plusieurs pays : les parts ne s’additionnent pas à 100 %.`;
+  CHARTS.domaines = { kind: 'hbars', title: 'Domaines HAL', items: doms, total: n };
 
   /* villes */
   const cities = countBy(rows, (r) => r.cities).slice(0, 10).map(([c, v]) => ({ label: c, v }));
   hbars($('chartCities'), cities, { total: n, unit: 'publications' });
+  CHARTS.villes = { kind: 'hbars', title: 'Villes', items: cities, total: n };
 
   /* labos */
   const labs = countBy(rows, (r) => r.labs).slice(0, 10).map(([l, v]) => ({ label: l, v }));
   hbars($('chartLabs'), labs, { total: n, unit: 'publications' });
+  CHARTS.laboratoires = { kind: 'hbars', title: 'Laboratoires', items: labs, total: n };
 
   /* organismes */
   const orgs = countBy(rows, (r) => r.orgs).slice(0, 8).map(([o, v]) => ({ label: shortOrg(o), v }));
   hbars($('chartOrgs'), orgs, { total: n, unit: 'publications' });
+  CHARTS.organismes = { kind: 'hbars', title: 'Organismes', items: orgs, total: n };
 
   /* mots-clés */
   const kws = countBy(rows, (r) => r.keywords).slice(0, 30).map(([k, v]) => ({ label: k, v }));
   cloud($('chartKeywords'), kws, { total: n });
+  CHARTS['mots-cles'] = { kind: 'cloud', title: 'Mots-clés', items: kws, total: n };
 
   /* carte + réseau */
   buildWorld($('worldWrap'), rows);
@@ -710,9 +724,12 @@ function showView(v) {
   VIEW = v;
   $('viewOv').hidden = v !== 'ov';
   $('viewGeo').hidden = v !== 'geo';
+  if ($('viewData')) $('viewData').hidden = v !== 'data';
   $('vOv').setAttribute('aria-pressed', String(v === 'ov'));
   $('vMap').setAttribute('aria-pressed', String(v === 'geo'));
+  if ($('vData')) $('vData').setAttribute('aria-pressed', String(v === 'data'));
   if (v === 'geo') render();
+  if (v === 'data' && typeof renderTable === 'function') renderTable();
 }
 
 function applyTheme(t) {
@@ -733,6 +750,8 @@ function bind() {
   $('vOv').addEventListener('click', () => showView('ov'));
   $('vMap').addEventListener('click', () => showView('geo'));
   if (location.hash === '#carte') showView('geo');
+  if (location.hash === '#donnees') showView('data');
+  if (typeof bindExtras === 'function') bindExtras();
 
   $('themeBtn').addEventListener('click', () => {
     applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
@@ -779,6 +798,7 @@ function normalize(raw) {
 async function boot() {
   const slug = slugFromPath();
   CFG = COLLECTIONS[slug] || { title: 'Tableau de bord', collection: slug, eyebrow: 'Inria DataLake · HAL' };
+  CFG.slug = slug;
 
   try {
     const cfgRes = await fetch('dashboard.json', { cache: 'no-store' });
@@ -796,6 +816,10 @@ async function boot() {
   $('eyebrow').textContent = CFG.eyebrow || 'Inria DataLake · HAL';
   $('title').innerHTML = esc(CFG.title || 'Tableau de bord') + ' <em id="suffix"></em>';
   document.title = (CFG.title || 'Tableau de bord') + ' — ' + (CFG.collection || 'HAL');
+
+  const bl = $('brandLink');
+  if (bl) bl.href = CFG.halUrl || 'https://inria.hal.science/search/index/?q=*&collection=' + (CFG.halCollection || String(slug).toUpperCase());
+  if ($('printTitle')) $('printTitle').textContent = (CFG.title || 'Tableau de bord') + ' — ' + (CFG.collection || 'HAL');
 
   let data;
   try {
@@ -836,6 +860,19 @@ async function boot() {
       'La dernière année est en cours de saisie : sa hauteur n’est pas comparable aux années pleines.'
     ];
   $('caveats').innerHTML = caveats.map((c) => `<li>${esc(c)}</li>`).join('');
+
+  // période par défaut : les deux dernières années, en écartant une année de
+  // tête très incomplète (2027 avec trois dépôts, par exemple)
+  const yrs = uniq(DATA.map((r) => String(r.year)).filter(Boolean)).sort((a, b) => Number(a) - Number(b));
+  const yCount = {};
+  DATA.forEach((r) => { yCount[r.year] = (yCount[r.year] || 0) + 1; });
+  const list = yrs.slice();
+  while (list.length > 2) {
+    const last = Number(yCount[list[list.length - 1]] || 0);
+    const prev = Number(yCount[list[list.length - 2]] || 0);
+    if (prev && last < prev * 0.1) list.pop(); else break;
+  }
+  list.slice(-2).forEach((y) => state.years.add(y));
 
   buildFacets();
   bind();
