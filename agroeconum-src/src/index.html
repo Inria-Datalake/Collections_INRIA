@@ -12,7 +12,7 @@
 <header class="topbar">
   <div class="brand">
     <span class="mark"></span>
-    <span>AGROECONUM</span>
+    <span id="brandName">AGROECONUM</span>
     <span class="sub">Inria DataLake · HAL</span>
   </div>
   <div class="topbar-right">
@@ -65,7 +65,7 @@
         </section>
 
         <section class="card w5">
-          <div class="card-head"><h2 class="card-title">Rattachement Inria</h2><span class="card-sub">part des publications</span></div>
+          <div class="card-head"><h2 class="card-title" id="mixTitle">Rattachement Inria</h2><span class="card-sub" id="mixSub">part des publications</span></div>
           <div class="donut-wrap">
             <div class="donut" id="chartInria"></div>
             <div class="legend" id="legendInria"></div>
@@ -117,12 +117,7 @@
 
         <section class="callout w12">
           <h3>Ce que ces données ne disent pas</h3>
-          <ul>
-            <li>Une publication peut être rattachée à plusieurs laboratoires, pays ou villes : les parts par pays ou par ville ne s’additionnent pas à 100 %.</li>
-            <li>Les villes sont déduites des adresses des laboratoires ; une adresse étrangère ou incomplète ne donne pas de ville et n’apparaît pas sur la carte.</li>
-            <li>Le fichier ne contient ni titre ni statut d’accès ouvert : impossible de dédoublonner les titres ou de mesurer la part en accès ouvert.</li>
-            <li>2026 et 2027 sont en cours de saisie : leurs hauteurs ne sont pas comparables aux années pleines.</li>
-          </ul>
+          <ul id="caveats"></ul>
         </section>
 
         <div class="foot" id="foot"></div>

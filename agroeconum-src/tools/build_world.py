@@ -16,6 +16,16 @@ LAT0, LAT1 = -58.0, 84.0
 EPS = 0.55
 
 ALIAS = {
+    "fr": "France", "us": "United States of America", "de": "Germany", "be": "Belgium",
+    "ch": "Switzerland", "it": "Italy", "es": "Spain", "gb": "United Kingdom",
+    "il": "Israel", "ca": "Canada", "hk": "Hong Kong", "pl": "Poland", "lb": "Lebanon",
+    "dk": "Denmark", "nl": "Netherlands", "pt": "Portugal", "au": "Australia",
+    "br": "Brazil", "cn": "China", "jp": "Japan", "in": "India", "tn": "Tunisia",
+    "my": "Malaysia", "cl": "Chile", "se": "Sweden", "fi": "Finland", "no": "Norway",
+    "nz": "New Zealand", "kr": "South Korea", "cz": "Czechia", "rs": "Serbia",
+    "ru": "Russia", "ec": "Ecuador", "mu": "Mauritius", "tw": "Taiwan", "gr": "Greece",
+    "at": "Austria", "ie": "Ireland", "ma": "Morocco", "dz": "Algeria", "eg": "Egypt",
+    "ar": "Argentina", "mx": "Mexico", "za": "South Africa", "lu": "Luxembourg",
     "United States": "United States of America",
     "Russian Federation": "Russia",
     "Taiwan, Province of China": "Taiwan",
@@ -102,9 +112,16 @@ def main():
     geo_path.write_text(json.dumps(geo, ensure_ascii=False, indent=1), encoding="utf-8")
     print("geo.json mis à jour :", geo_path, len(geo_path.read_bytes()), "octets")
 
-    data = json.loads((ROOT / "data" / "publications.json").read_text(encoding="utf-8"))
-    pays = sorted({c for r in data for c in r["countries"]})
-    missing = [p for p in pays if (ALIAS.get(p, p)) not in centroids]
+    pays = set()
+    for rel in ("data/publications.json", "../../other/interstices/data/publications.json",
+                "../../other/pepr/data/publications.json"):
+        f = (ROOT / rel).resolve()
+        if not f.exists():
+            continue
+        for r in json.loads(f.read_text(encoding="utf-8")):
+            for c in (r.get("countries") or ([r["country"]] if r.get("country") else [])):
+                pays.add(str(c))
+    missing = sorted(c for c in pays if (ALIAS.get(c, c)) not in centroids)
     print("pays sans barycentre :", missing or "aucun")
 
 

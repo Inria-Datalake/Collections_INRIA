@@ -7,33 +7,70 @@ const COLLECTIONS = {
     eyebrow: 'Inria DataLake · HAL · collection Agroeconum',
     title: 'Agroécologie et numérique',
     collection: 'Agroeconum',
-    accent: '#3e9fb5',
-    accent2: '#126c81'
+    brandName: 'AGROECONUM',
+    accent: '#3e9fb5', glow: '#96d3ed', deep: '#126c81', soft: '#eaf4f7',
+    ramp: ['#126c81', '#1f8098', '#2b92a9', '#3e9fb5', '#5fb3c6', '#7fc4d4', '#a0d5e1', '#c2e5ee']
   },
   interstices: {
-    eyebrow: 'Inria DataLake · HAL · collection Interstices',
+    eyebrow: 'Inria DataLake · HAL · revue Interstices',
     title: 'Interstices',
-    collection: 'Interstices'
+    collection: 'Interstices',
+    brandName: 'INTERSTICES',
+    accent: '#1d9e75', glow: '#5dcaa5', deep: '#085041', soft: '#e1f5ee',
+    ramp: ['#085041', '#0f6b53', '#15805f', '#1d9e75', '#3fb98d', '#5dcaa5', '#9fe1cb', '#e1f5ee']
   },
   pepr_santenum: {
-    eyebrow: 'Inria DataLake · HAL · collection PEPR Santé Numérique',
+    eyebrow: 'Inria DataLake · HAL · PEPR Santé Numérique',
     title: 'Santé numérique',
-    collection: 'PEPR Santé Numérique'
+    collection: 'PEPR Santé Numérique',
+    brandName: 'PEPR SANTÉ NUMÉRIQUE',
+    accent: '#185fa5', glow: '#4fa3e8', deep: '#0c447c', soft: '#e6f1fb',
+    ramp: ['#0c447c', '#12558f', '#185fa5', '#2b76bd', '#4fa3e8', '#7fc4f4', '#b5d4f4', '#e6f1fb']
   }
 };
 
 const CITY_FIX = {
-  "Bâtiment Bois de l'Etang5 bd DescartesCh": 'Champs-sur-Marne',
-  'chemin de Borde-Rouge -Auzeville Tolosan': 'Castanet-Tolosan',
-  'avenue de la pomme de Pin - CS  Ardon - ': 'Orléans',
-  "Inovallée655 avenue de l'Europe38330 Mon": 'Montbonnot-Saint-Martin',
-  'Av. Blanco Encalada  Piso 7 Santiago de ': 'Santiago',
-  'Université de Picardie Jules Verne - 33 ': 'Amiens',
-  'RUE VOLTAIRE94270 LE KREMLIN-BICÊTREFRAN': 'Le Kremlin-Bicêtre',
-  'LUSIGNAN': 'Lusignan', 'MONTFAVET CEDEX': 'Montfavet', 'VILLEJUIF': 'Villejuif',
-  'PETIT BOURG': 'Petit-Bourg', 'ANTONY': 'Antony', 'VILLEURBANNE CEDEX': 'Villeurbanne',
-  'CASTANET-TOLOSAN CEDEX': 'Castanet-Tolosan', 'Montferrier sur Lez': 'Montferrier-sur-Lez',
-  'Castanet Tolosan': 'Castanet-Tolosan'
+  "Bâtiment Bois de l'Etang5 bd DescartesCh": "Champs-sur-Marne",
+  "chemin de Borde-Rouge -Auzeville Tolosan": "Castanet-Tolosan",
+  "avenue de la pomme de Pin - CS  Ardon - ": "Orléans",
+  "Inovallée655 avenue de l'Europe38330 Mon": "Montbonnot-Saint-Martin",
+  "Av. Blanco Encalada  Piso 7 Santiago de ": "Santiago",
+  "Université de Picardie Jules Verne - 33 ": "Amiens",
+  "RUE VOLTAIRE94270 LE KREMLIN-BICÊTREFRAN": "Le Kremlin-Bicêtre",
+  "LUSIGNAN": "Lusignan', 'MONTFAVET CEDEX': 'Montfavet', 'VILLEJUIF': 'Villejuif",
+  "PETIT BOURG": "Petit-Bourg', 'ANTONY': 'Antony', 'VILLEURBANNE CEDEX': 'Villeurbanne",
+  "CASTANET-TOLOSAN CEDEX": "Castanet-Tolosan', 'Montferrier sur Lez': 'Montferrier-sur-Lez",
+  "Castanet Tolosan": "Castanet-Tolosan",
+  "Villeneuve d'Ascq Cédex": "Villeneuve-d'Ascq",
+  "Saint Martin d'Hères": "Saint-Martin-d'Hères",
+  "VILLEURBANNE CEDEX": "Villeurbanne",
+  "CACHAN CEDEX": "Cachan",
+  "VILLEFRANCHE SUR MER": "Villefranche-sur-Mer",
+  "F- ORLEANS": "Orléans",
+  "B7000 Mons": "Mons",
+  "Université de Mons Place du parc 20  Mon": "Mons",
+  "PAU CEDEX": "Pau",
+  "Università di Torino": "Torino",
+  "Illkirch CEDEX": "Illkirch-Graffenstaden",
+  "Technopole Brest Iroise CS   BREST": "Brest",
+  "Cité Descartes 19 rue Alfred Nobel  Marn": "Champs-sur-Marne",
+  "rue Saint Leu -  AMIENS CEDEX 1": "Amiens",
+  "PLOUZANÉ": "Plouzané",
+  "N.Y.": "New York",
+  "CH- Lausanne SWITZERLAND": "Lausanne",
+  "CH- Lausanne Switzerland": "Lausanne",
+  "Brown UniversityBox  164 Angell St.": "Providence",
+  "L- Esch-sur-Alzette / L- Belvaux": "Esch-sur-Alzette",
+  "bygning 3242800 Kgs. Lyngby": "Kongens Lyngby",
+  "Bologna Italiy": "Bologna",
+  "GIF-SUR-YVETTE": "Gif-sur-Yvette",
+  "EVRY": "Évry-Courcouronnes",
+  "Israel": "",
+  "CA -": "",
+  "info@eprep.org": "",
+  "aleja Lotników 32/46": "",
+  "Switzerland": "",
+  "Batiment IIIA 6 Rue Léonard de Vinci - B": ""
 };
 
 const DOMAINS = {
@@ -50,7 +87,23 @@ const DOMAINS = {
   'Chemical Sciences': 'Chimie',
   'Quantitative Finance [q-fin]': 'Finance quantitative'
 };
-const DOMAIN = (d) => DOMAINS[d] || String(d).replace(/\s*\[[^\]]+\]/g, '');
+// codes HAL (0.info, 1.info.info-ai…) et racines du nouvel export (Computer Science [cs])
+const DOMAIN_FR = {
+  info: 'Informatique', sdv: 'Sciences du vivant', sde: 'Sciences de l’environnement',
+  shs: 'Sciences humaines et sociales', sdu: 'Sciences de la Terre', math: 'Mathématiques',
+  stat: 'Statistiques', spi: 'Sciences pour l’ingénieur', phys: 'Physique', chim: 'Chimie',
+  scco: 'Sciences cognitives', plan: 'Aménagement du territoire', ling: 'Linguistique',
+  qfin: 'Finance quantitative', econ: 'Économie', educ: 'Éducation', droit: 'Droit'
+};
+function DOMAIN(d) {
+  const raw = String(d || '');
+  if (!raw) return '';
+  if (DOMAINS[raw]) return DOMAINS[raw];
+  if (raw.indexOf('[') >= 0) return raw.replace(/\s*\[[^\]]+\]/g, '');
+  const parts = raw.split('.');
+  const key = parts.find((p) => DOMAIN_FR[p]) || parts[parts.length - 1];
+  return DOMAIN_FR[key] || key;
+}
 const DOCTYPES = {
   COMM: 'Communication', POSTER: 'Poster', ART: 'Article', UNDEFINED: 'Non défini', OTHER: 'Autre',
   MEM: 'Mémoire', SOFTWARE: 'Logiciel', LECTURE: 'Cours', VIDEO: 'Vidéo', PRESCONF: 'Présentation',
@@ -140,6 +193,8 @@ function bindTips(root) {
 
 const state = { years: new Set(), types: new Set(), labs: new Set(), pays: new Set(), authors: new Set() };
 let DATA = [];
+let HAS_OA = false;
+let HAS_INRIA = false;
 let CFG = {};
 let VIEW = 'ov';
 
@@ -172,7 +227,34 @@ function buildFacets() {
   facet($('facetAuthors'), 'Auteur', 'authors', authors.map(([v, n]) => ({ v, n, label: v })), true, 24);
 }
 
-const COUNTRY = (c) => String(c || '—');
+const CODE_EN = {
+  fr: 'France', us: 'United States', de: 'Germany', be: 'Belgium', ch: 'Switzerland', it: 'Italy',
+  es: 'Spain', gb: 'United Kingdom', uk: 'United Kingdom', il: 'Israel', ca: 'Canada', hk: 'Hong Kong',
+  pl: 'Poland', lb: 'Lebanon', dk: 'Denmark', nl: 'Netherlands', pt: 'Portugal', au: 'Australia',
+  br: 'Brazil', cn: 'China', jp: 'Japan', in: 'India', tn: 'Tunisia', my: 'Malaysia', cl: 'Chile',
+  se: 'Sweden', fi: 'Finland', no: 'Norway', nz: 'New Zealand', kr: 'Korea, Republic of',
+  cz: 'Czechia', rs: 'Serbia', ru: 'Russian Federation', ec: 'Ecuador', mu: 'Mauritius',
+  tw: 'Taiwan, Province of China', gr: 'Greece', at: 'Austria', ie: 'Ireland', ma: 'Morocco',
+  dz: 'Algeria', eg: 'Egypt', ar: 'Argentina', mx: 'Mexico', za: 'South Africa', lu: 'Luxembourg'
+};
+const COUNTRY_FR = {
+  France: 'France', 'United States': 'États-Unis', 'United Kingdom': 'Royaume-Uni', Germany: 'Allemagne',
+  Italy: 'Italie', Spain: 'Espagne', Belgium: 'Belgique', Switzerland: 'Suisse', Netherlands: 'Pays-Bas',
+  China: 'Chine', Tunisia: 'Tunisie', Malaysia: 'Malaisie', Chile: 'Chili', Australia: 'Australie',
+  Sweden: 'Suède', Canada: 'Canada', 'Taiwan, Province of China': 'Taïwan', Czechia: 'Tchéquie',
+  Denmark: 'Danemark', Serbia: 'Serbie', 'Russian Federation': 'Russie', Finland: 'Finlande',
+  Israel: 'Israël', 'New Zealand': 'Nouvelle-Zélande', Norway: 'Norvège', 'Korea, Republic of': 'Corée du Sud',
+  Brazil: 'Brésil', Mauritius: 'Maurice', Ecuador: 'Équateur', Poland: 'Pologne', Portugal: 'Portugal',
+  'Hong Kong': 'Hong Kong', Lebanon: 'Liban', Japan: 'Japon', India: 'Inde', Greece: 'Grèce',
+  Austria: 'Autriche', Ireland: 'Irlande', Morocco: 'Maroc', Algeria: 'Algérie', Egypt: 'Égypte',
+  Argentina: 'Argentine', Mexico: 'Mexique', 'South Africa': 'Afrique du Sud', Luxembourg: 'Luxembourg'
+};
+function countryKey(v) {
+  const raw = String(v == null ? '' : v).trim();
+  if (!raw) return '';
+  return CODE_EN[raw.toLowerCase()] || raw;
+}
+const COUNTRY = (c) => COUNTRY_FR[countryKey(c)] || countryKey(c) || '—';
 
 function facet(el, name, key, items, searchable, limit) {
   const wrap = document.createElement('div');
@@ -304,17 +386,28 @@ function cloud(el, items, opts) {
 
 /* ------------------------------------------------------------------ views */
 
+function mixOf(rows) {
+  // l'export AureHAL porte le rattachement Inria, l'ancien export le statut d'accès ouvert
+  const n = rows.length || 1;
+  if (HAS_OA) {
+    const v = rows.filter((r) => r.openAccess).length;
+    return { label: 'Accès ouvert', value: v, sub: 'dépôts', pct: (v / n) * 100, word: 'en accès ouvert', unit: 'dépôts' };
+  }
+  const v = rows.filter((r) => r.inria).length;
+  return { label: 'Rattachement Inria', value: v, sub: 'publications', pct: (v / n) * 100, word: 'rattachées à Inria', unit: 'publications' };
+}
+
 function headLine(rows) {
   const n = rows.length, all = DATA.length;
   if (!n) return 'Aucune publication ne correspond aux filtres sélectionnés.';
   const years = rows.map((r) => r.year).filter((y) => y);
   const yMin = years.length ? Math.min(...years) : null, yMax = years.length ? Math.max(...years) : null;
   const span = years.length ? (yMin === yMax ? String(yMin) : `${yMin}–${yMax}`) : '—';
-  const inria = rows.filter((r) => r.inria).length;
+  const mix = mixOf(rows);
   const labs = new Set(rows.flatMap((r) => r.labs)).size;
   const cities = new Set(rows.flatMap((r) => r.cities)).size;
   const scope = n === all ? `${fmt(n)} publications HAL` : `${fmt(n)} publications sur ${fmt(all)}`;
-  return `${scope} · ${span} : <b>${pct1((inria / n) * 100)} %</b> rattachées à Inria, <b>${fmt(labs)}</b> laboratoires, <b>${fmt(cities)}</b> villes.`;
+  return `${scope} · ${span} : <b>${pct1(mix.pct)} %</b> ${mix.word}, <b>${fmt(labs)}</b> laboratoires, <b>${fmt(cities)}</b> villes.`;
 }
 
 function render() {
@@ -327,13 +420,15 @@ function render() {
   $('resetBtn').textContent = activeCount() ? `Tout effacer (${activeCount()})` : 'Tout effacer';
 
   /* KPIs */
-  const inria = rows.filter((r) => r.inria).length;
+  const mix = mixOf(rows);
   const flat = (key) => new Set(rows.flatMap((r) => r[key] || []));
   const kpi = [
     ['Publications', fmt(n), n === DATA.length ? 'publications HAL' : `sur ${fmt(DATA.length)}`,
       'Une entrée par identifiant halID : plusieurs lignes du fichier source peuvent décrire la même publication.'],
-    ['Rattachement Inria', n ? pct1((inria / n) * 100) + ' <small>%</small>' : '—', `${fmt(inria)} publications`, 'accent',
-      'Part des publications dont au moins une entité est marquée « Inria : oui » dans l’export AureHAL.'],
+    [mix.label, n ? pct1(mix.pct) + ' <small>%</small>' : '—', `${fmt(mix.value)} ${mix.sub}`, 'accent',
+      HAS_OA
+        ? 'Part des dépôts dont le texte intégral est accessible librement dans HAL.'
+        : 'Part des publications dont au moins une entité est marquée « Inria : oui » dans l’export AureHAL.'],
     ['Auteurs', fmt(new Set(rows.flatMap((r) => r.authorList)).size), 'signataires',
       'Signataires distincts, tous rôles confondus, sur le périmètre filtré.'],
     ['Laboratoires', fmt(flat('labs').size), 'entités',
@@ -365,21 +460,41 @@ function render() {
     ? `${lastYear} n’est pas une année pleine : ${fmt(years[years.length - 1][1])} publications à ce jour, contre ${fmt(years[years.length - 2][1])} en ${years[years.length - 2][0]}.`
     : (years.length === 1 ? `${lastYear} : ${fmt(years[0][1])} dépôt${years[0][1] > 1 ? 's' : ''} avec ces filtres.` : '');
 
-  /* rattachement Inria */
-  donut($('chartInria'), $('legendInria'), [
-    { label: 'Inria', v: inria, color: 'var(--accent)' },
-    { label: 'Hors Inria', v: n - inria, color: 'var(--line-2)' }
-  ], n ? Math.round((inria / n) * 100) + ' %' : '—', 'rattachées à Inria');
+  /* accès ouvert ou rattachement Inria */
+  $('mixTitle').textContent = mix.label;
+  $('mixSub').textContent = HAS_OA ? 'part des dépôts' : 'part des publications';
+  donut($('chartInria'), $('legendInria'), HAS_OA
+    ? [
+      { label: 'Accès ouvert', v: mix.value, color: 'var(--accent)' },
+      { label: 'Accès restreint', v: n - mix.value, color: 'var(--line-2)' }
+    ]
+    : [
+      { label: 'Inria', v: mix.value, color: 'var(--accent)' },
+      { label: 'Hors Inria', v: n - mix.value, color: 'var(--line-2)' }
+    ], n ? Math.round(mix.pct) + ' %' : '—', HAS_OA ? 'accès ouvert' : 'rattachées à Inria');
 
   /* types */
   const types = countBy(rows, (r) => r.type);
   const topT = types.slice(0, 5).map(([t, v]) => ({ label: DOCTYPES[t] || t, v }));
   const restT = types.slice(5).reduce((s, [, v]) => s + v, 0);
   if (restT) topT.push({ label: `Autres (${types.length - 5})`, v: restT });
-  donut($('chartTypes'), $('legendTypes'), topT, fmt(types.length), 'types');
+  // une seule catégorie donnerait un anneau plein : on passe en barres
+  const typeDonut = $('chartTypes');
+  if (types.length <= 2) {
+    typeDonut.hidden = true;
+    hbars($('legendTypes'), types.map(([t, v]) => ({ label: DOCTYPES[t] || t, v })), { total: n, unit: 'publications' });
+  } else {
+    typeDonut.hidden = false;
+    donut(typeDonut, $('legendTypes'), topT, fmt(types.length), 'types');
+  }
 
   /* domaines */
-  const doms = countBy(rows, (r) => r.domains).slice(0, 8).map(([d, v]) => ({ label: DOMAIN(d), v }));
+  // on agrège après traduction : plusieurs codes HAL pointent vers le même domaine
+  const domMap = new Map();
+  rows.forEach((r) => {
+    uniq((r.domains || []).map(DOMAIN)).filter(Boolean).forEach((lab) => domMap.set(lab, (domMap.get(lab) || 0) + 1));
+  });
+  const doms = [...domMap.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8).map(([label, v]) => ({ label, v }));
   hbars($('chartDomains'), doms, { total: n });
 
   /* pays */
@@ -468,7 +583,7 @@ function buildWorld(el, rows) {
   const rad = (v) => 3 + Math.sqrt(v / max) * 17;
   const labelled = known.slice(0, 5).map((d) => d.c);
 
-  const dots = known.map((d) => `<g class="wpt" data-tip="<b>${esc(d.c)}</b> <span>· ${fmt(d.v)} publication${d.v > 1 ? 's' : ''}</span>">
+  const dots = known.map((d) => `<g class="wpt" data-tip="<b>${esc(COUNTRY(d.c))}</b> <span>· ${fmt(d.v)} publication${d.v > 1 ? 's' : ''}</span>">
       <circle class="whalo" cx="${d.x}" cy="${d.y}" r="${(rad(d.v) * 1.8).toFixed(1)}"></circle>
       <circle class="wdot" cx="${d.x}" cy="${d.y}" r="${rad(d.v).toFixed(1)}"></circle></g>`).join('');
 
@@ -484,7 +599,7 @@ function buildWorld(el, rows) {
       guard += 1;
     }
     placed.push({ x: d.x, ly });
-    return `<text class="wlab" x="${(d.x + (right ? rad(d.v) + 5 : -rad(d.v) - 5)).toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="${right ? 'start' : 'end'}">${esc(d.c)}</text>`;
+    return `<text class="wlab" x="${(d.x + (right ? rad(d.v) + 5 : -rad(d.v) - 5)).toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="${right ? 'start' : 'end'}">${esc(COUNTRY(d.c))}</text>`;
   }).join('');
 
   el.innerHTML = `<svg class="world-svg" viewBox="0 0 ${W.w} ${W.h}" role="img" aria-label="Carte du monde des pays d’affiliation">
@@ -602,6 +717,9 @@ function showView(v) {
 
 function applyTheme(t) {
   document.documentElement.dataset.theme = t;
+  if (CFG.deep) {
+    document.documentElement.style.setProperty('--accent-2', t === 'dark' ? (CFG.glow || CFG.accent) : CFG.deep);
+  }
   $('iconSun').hidden = t === 'dark';
   $('iconMoon').hidden = t !== 'dark';
   try { localStorage.setItem('agroeconum-theme', t); } catch (e) {}
@@ -637,20 +755,24 @@ function bind() {
 /* ------------------------------------------------------------------ boot */
 
 function normalize(raw) {
-  const arr = (v) => (Array.isArray(v) ? v.map((x) => String(x).trim()).filter(Boolean) : []);
+  // deux formats : export AureHAL (labs[], cities[], inria) et ancien export HAL
+  // (lab, city, country en code ISO, openAccess, title)
+  const arr = (v) => (Array.isArray(v) ? v : v == null || v === '' ? [] : [v])
+    .map((x) => String(x).trim()).filter(Boolean);
+  const many = Array.isArray(raw.labs) || Array.isArray(raw.cities);
   return {
     halId: raw.halId || '',
     year: raw.year == null ? '' : String(raw.year),
     type: raw.docType || 'UNDEFINED',
     authorList: arr(raw.authors),
-    labs: arr(raw.labs),
-    orgs: arr(raw.orgs),
-    cities: arr(raw.cities).map(fixCity).filter(Boolean),
-    countries: arr(raw.countries),
+    labs: uniq(many ? arr(raw.labs) : arr(raw.lab)),
+    orgs: uniq(many ? arr(raw.orgs) : arr(raw.institution)),
+    cities: uniq((many ? arr(raw.cities) : arr(raw.city)).map(fixCity).filter(Boolean)),
+    countries: uniq((many ? arr(raw.countries) : arr(raw.country)).map(countryKey).filter(Boolean)),
     domains: arr(raw.domains),
     keywords: arr(raw.keywords),
-    inria: !!raw.inria,
-    centre: raw.centre || ''
+    openAccess: raw.openAccess == null ? null : !!raw.openAccess,
+    inria: raw.inria == null ? null : !!raw.inria
   };
 }
 
@@ -663,8 +785,13 @@ async function boot() {
     if (cfgRes.ok) Object.assign(CFG, await cfgRes.json());
   } catch (e) { /* optionnel */ }
 
-  if (CFG.accent) document.documentElement.style.setProperty('--brand', CFG.accent);
-  if (CFG.glow || CFG.accent) document.documentElement.style.setProperty('--brand-dark', CFG.glow || CFG.accent);
+  const root = document.documentElement;
+  if (CFG.accent) root.style.setProperty('--brand', CFG.accent);
+  if (CFG.glow || CFG.accent) root.style.setProperty('--brand-dark', CFG.glow || CFG.accent);
+  if (CFG.soft) root.style.setProperty('--accent-soft', CFG.soft);
+  if (CFG.ramp) CFG.ramp.forEach((c, i) => root.style.setProperty('--ramp-' + (i + 1), c));
+  if (CFG.deep) root.style.setProperty('--accent-2', root.dataset.theme === 'dark' ? (CFG.glow || CFG.accent) : CFG.deep);
+  if ($('brandName') && CFG.brandName) $('brandName').textContent = CFG.brandName;
 
   $('eyebrow').textContent = CFG.eyebrow || 'Inria DataLake · HAL';
   $('title').innerHTML = esc(CFG.title || 'Tableau de bord') + ' <em id="suffix"></em>';
@@ -691,6 +818,24 @@ async function boot() {
   if (sfx) sfx.textContent = DATA.length
     ? `${Math.min(...DATA.map((r) => Number(r.year)).filter(Boolean))}–${Math.max(...DATA.map((r) => Number(r.year)).filter(Boolean))}`
     : '';
+
+  HAS_OA = DATA.some((r) => r.openAccess !== null);
+  HAS_INRIA = DATA.some((r) => r.inria !== null);
+
+  const caveats = HAS_OA
+    ? [
+      'Les villes proviennent du champ ville d’AureHAL : les adresses étrangères ou incomplètes ne donnent pas de ville et n’apparaissent pas sur la carte de France.',
+      'Les domaines sont ramenés au premier niveau de la classification HAL, pour rester lisibles.',
+      'Une publication peut relever de plusieurs domaines : les parts par domaine ne s’additionnent pas à 100 %.',
+      'La dernière année est en cours de saisie : sa hauteur n’est pas comparable aux années pleines.'
+    ]
+    : [
+      'Une publication peut être rattachée à plusieurs laboratoires, pays ou villes : les parts par pays ou par ville ne s’additionnent pas à 100 %.',
+      'Les villes sont déduites des adresses des laboratoires ; les adresses étrangères ou incomplètes ne donnent pas de ville et n’apparaissent pas sur la carte.',
+      'Le fichier ne contient ni titre ni statut d’accès ouvert : impossible de dédoublonner les titres ou de mesurer l’accès ouvert.',
+      'La dernière année est en cours de saisie : sa hauteur n’est pas comparable aux années pleines.'
+    ];
+  $('caveats').innerHTML = caveats.map((c) => `<li>${esc(c)}</li>`).join('');
 
   buildFacets();
   bind();

@@ -1,25 +1,35 @@
-# Tableau de bord AgroEconum — code source
+# Tableaux de bord Inria DataLake — code source
 
-Version décomposée de `docs/agroeconum/index.html` : un squelette, une feuille de styles,
-un script, la géométrie des cartes et un petit script de construction. Le résultat est
-identique, octet pour octet, à la page livrée.
+Le même `index.html` sert les trois collections : la page reconnaît sa collection
+depuis l'URL (`/agroeconum/`, `/interstices/`, `/pepr_santenum/`) et prend sa
+couleur, son titre et son libellé dans la table `COLLECTIONS` de `src/dash.js`.
+
+Version décomposée de `index.html` : un squelette, une feuille de styles, un script, la
+géométrie des cartes et un petit script de construction. Le résultat est identique, octet
+pour octet, à la page livrée, et le même fichier se dépose dans les trois dossiers.
+
+Les données des trois collections n'ont pas le même format : l'export AureHAL d'AgroEconum
+décrit une ligne par auteur et par entité, les deux autres un enregistrement par
+publication. `normalize()` accepte les deux (`labs[]`/`cities[]`/`countries[]` ou
+`lab`/`city`/`country` en code ISO). La carte « Accès ouvert » s'affiche quand la source
+porte `openAccess`, celle du « Rattachement Inria » quand elle porte `inria`.
 
 ## Où déposer ces fichiers dans le dépôt
 
 | Fichier | Destination |
 | --- | --- |
-| `index.html` (la version construite) | `docs/agroeconum/index.html` — écrase l'ancien |
-| `data/publications.json` | `docs/agroeconum/data/publications.json` — écrase l'ancien |
+| `index.html` (la version construite) | `docs/agroeconum/index.html`, `docs/interstices/index.html` et `docs/pepr_santenum/index.html` — les trois sont identiques |
+| `data/publications.json` | `docs/agroeconum/data/publications.json` — écrasé seulement si tu régénères les données |
 | tout le reste de ce dossier | `agroeconum-src/` à la racine du dépôt, **hors de `docs/`** |
 
 `docs/` est le seul dossier publié par GitHub Pages : `agroeconum-src/` reste donc privé
 de publication tout en étant versionné avec le reste du dépôt.
 
-Ne pas toucher : `docs/agroeconum/banner.jpg`, `docs/agroeconum/404.html` et
-`docs/index.html`. La page lit la bannière et le JSON en relatif.
+Ne pas toucher : les `banner.jpg`, les `404.html` et `docs/index.html`. La page lit
+la bannière et le JSON en relatif, dans son propre dossier.
 
-`docs/agroeconum/assets/` (le bundle React compilé) n'est plus chargé par la nouvelle page.
-Il peut rester sans effet, ou être supprimé.
+Les `assets/` (bundles React compilés) ne sont plus chargés par la nouvelle page. Ils
+peuvent rester sans effet, ou être supprimés collection par collection.
 
 ## Arborescence
 
@@ -64,6 +74,18 @@ statut d'accès ouvert, d'où l'absence de dédoublonnage et de KPI « accès ou
 
 Les villes sont déduites des adresses de laboratoires (code postal + nom), puis
 harmonisées par `CITY_CASE` dans le convertisseur.
+
+## Couleurs par collection
+
+| Collection | Primaire | Foncée (thème sombre) | Profonde | Fond doux |
+| --- | --- | --- | --- | --- |
+| agroeconum | `#3e9fb5` | `#96d3ed` | `#126c81` | `#eaf4f7` |
+| interstices | `#1d9e75` | `#5dcaa5` | `#085041` | `#e1f5ee` |
+| pepr_santenum | `#185fa5` | `#4fa3e8` | `#0c447c` | `#e6f1fb` |
+
+AgroEconum garde la charte du PEPR, les deux autres reprennent les teintes du portail
+(vert d'eau pour Interstices, bleu pour Santé Numérique). Les gammes `--ramp-1` à
+`--ramp-8` suivent la même famille.
 
 ## Construire
 
