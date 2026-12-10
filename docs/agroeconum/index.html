@@ -313,9 +313,14 @@ h1, h2, h3, h4 { font-weight: 600; letter-spacing: -0.03em; line-height: 1.1; te
   position: fixed; z-index: 60; pointer-events: none; transform: translate(-50%, -140%);
   background: var(--panel); color: var(--ink); border: 1px solid var(--line-2);
   border-radius: 7px; padding: 5px 9px; font-size: 12px; line-height: 1.35;
-  box-shadow: var(--shadow); white-space: nowrap;
+  box-shadow: var(--shadow); max-width: 300px; white-space: normal; text-align: left;
 }
 .tip b { font-weight: 600; }
+.kpi[data-tip], .hbar[data-tip], .col[data-tip], .legend-row[data-tip], .cloud span[data-tip] { cursor: help; }
+.hbar:hover .fill { opacity: .78; }
+.hbar:hover .lbl { color: var(--ink); }
+.legend-row:hover .nm { color: var(--ink); }
+.col:hover .bar { filter: brightness(1.06); }
 .tip span { color: var(--muted); }
 
 /* ---------- carte du monde ---------- */
@@ -754,24 +759,29 @@ function syncFacets() {
 
 /* ------------------------------------------------------------------ charts */
 
+const share = (v, t) => (t ? Math.round((v / t) * 100) + ' %' : '');
+const tipTxt = (label, v, t, unit) =>
+  `<b>${esc(label)}</b> <span>· ${fmt(v)} ${unit || 'publications'}${t ? ' · ' + share(v, t) + ' du périmètre' : ''}</span>`;
+
 function hbars(el, items, opts) {
   opts = opts || {};
   if (!items.length) { el.innerHTML = '<div class="empty-note">Aucune donnée avec ces filtres</div>'; return; }
   const max = Math.max(1, ...items.map((i) => i.v));
   el.innerHTML = items.map((it, i) => `
-    <div class="hbar ${i === 0 && !opts.noTop ? 'top' : ''}">
-      <span class="lbl" title="${esc(it.label)}">${esc(it.label)}</span>
+    <div class="hbar ${i === 0 && !opts.noTop ? 'top' : ''}" data-tip="${tipTxt(it.label, it.v, opts.total, opts.unit)}">
+      <span class="lbl">${esc(it.label)}</span>
       <span class="val">${fmt(it.v)}${opts.suffix || ''}</span>
       <span class="track"><span class="fill" style="width:${Math.max(2, Math.round((it.v / max) * 100))}%"></span></span>
     </div>`).join('');
 }
 
-function columns(el, items) {
+function columns(el, items, opts) {
+  opts = opts || {};
   if (!items.length) { el.innerHTML = '<div class="empty-note">Aucune donnée</div>'; return; }
   const max = Math.max(1, ...items.map((i) => i.v));
   const H = 128;
   el.innerHTML = items.map((it) => `
-    <div class="col ${it.partial ? 'partial' : ''}" title="${esc(it.label)} : ${fmt(it.v)} dépôts">
+    <div class="col ${it.partial ? 'partial' : ''}" data-tip="${tipTxt(it.label, it.v, opts.total, 'publications')}${it.partial ? ' <span>· année incomplète</span>' : ''}">
       <span class="num">${fmt(it.v)}</span>
       <div class="bar" style="height:${Math.max(3, Math.round((it.v / max) * H))}px"></div>
       <span class="yr">${esc(it.label)}</span>
@@ -785,7 +795,8 @@ function donut(el, legendEl, items, centerValue, centerLabel) {
   const segs = items.map((it, i) => {
     const len = (it.v / total) * C;
     const s = `<circle class="ring" cx="66" cy="66" r="${R}" stroke="${it.color || RAMP[i % RAMP.length]}"
-      stroke-dasharray="${Math.max(0, len - 2)} ${C - Math.max(0, len - 2)}" stroke-dashoffset="${-off}"></circle>`;
+      stroke-dasharray="${Math.max(0, len - 2)} ${C - Math.max(0, len - 2)}" stroke-dashoffset="${-off}"
+      data-tip="${tipTxt(it.label, it.v, total, 'publications')}"></circle>`;
     off += len;
     return s;
   }).join('');
@@ -793,22 +804,23 @@ function donut(el, legendEl, items, centerValue, centerLabel) {
     <div class="center"><b>${esc(centerValue)}</b><span>${esc(centerLabel || '')}</span></div>`;
   if (legendEl) {
     legendEl.innerHTML = items.map((it, i) => `
-      <div class="legend-row">
+      <div class="legend-row" data-tip="${tipTxt(it.label, it.v, total, 'publications')}">
         <span class="sw" style="background:${it.color || RAMP[i % RAMP.length]}"></span>
-        <span class="nm" title="${esc(it.label)}">${esc(it.label)}</span>
+        <span class="nm">${esc(it.label)}</span>
         <span class="vl">${fmt(it.v)} · ${Math.round((it.v / total) * 100)} %</span>
       </div>`).join('');
   }
 }
 
-function cloud(el, items) {
+function cloud(el, items, opts) {
+  opts = opts || {};
   if (!items.length) { el.innerHTML = '<div class="empty-note">Aucun mot-clé</div>'; return; }
   const max = items[0].v, min = items[items.length - 1].v;
   el.innerHTML = items.map((it, i) => {
     const t = max === min ? 0.5 : (it.v - min) / (max - min);
     const size = 12.5 + t * 17;
     const color = RAMP[Math.min(RAMP.length - 1, Math.max(0, RAMP.length - 1 - Math.round(t * 6)))];
-    return `<span title="${esc(it.label)} : ${fmt(it.v)} dépôts" style="font-size:${size.toFixed(1)}px;color:${color}">${esc(it.label)}</span>`;
+    return `<span data-tip="${tipTxt(it.label, it.v, opts.total, 'publications')}" style="font-size:${size.toFixed(1)}px;color:${color}">${esc(it.label)}</span>`;
   }).join('');
 }
 
@@ -840,24 +852,37 @@ function render() {
   const inria = rows.filter((r) => r.inria).length;
   const flat = (key) => new Set(rows.flatMap((r) => r[key] || []));
   const kpi = [
-    ['Publications', fmt(n), n === DATA.length ? 'publications HAL' : `sur ${fmt(DATA.length)}`],
-    ['Rattachement Inria', n ? pct1((inria / n) * 100) + ' <small>%</small>' : '—', `${fmt(inria)} publications`, 'accent'],
-    ['Auteurs', fmt(new Set(rows.flatMap((r) => r.authorList)).size), 'signataires'],
-    ['Laboratoires', fmt(flat('labs').size), 'entités'],
-    ['Organismes', fmt(flat('orgs').size), 'institutions'],
-    ['Villes', fmt(flat('cities').size), 'sites'],
-    ['Pays', fmt(flat('countries').size), 'partenaires'],
-    ['Types', fmt(new Set(rows.map((r) => r.type).filter(Boolean)).size), 'de documents']
+    ['Publications', fmt(n), n === DATA.length ? 'publications HAL' : `sur ${fmt(DATA.length)}`,
+      'Une entrée par identifiant halID : plusieurs lignes du fichier source peuvent décrire la même publication.'],
+    ['Rattachement Inria', n ? pct1((inria / n) * 100) + ' <small>%</small>' : '—', `${fmt(inria)} publications`, 'accent',
+      'Part des publications dont au moins une entité est marquée « Inria : oui » dans l’export AureHAL.'],
+    ['Auteurs', fmt(new Set(rows.flatMap((r) => r.authorList)).size), 'signataires',
+      'Signataires distincts, tous rôles confondus, sur le périmètre filtré.'],
+    ['Laboratoires', fmt(flat('labs').size), 'entités',
+      'Laboratoires distincts, d’après les acronymes AureHAL des entités de type laboratoire.'],
+    ['Organismes', fmt(flat('orgs').size), 'institutions',
+      'Institutions, regroupements et départements déclarés pour ces publications.'],
+    ['Villes', fmt(flat('cities').size), 'sites',
+      'Villes déduites du code postal des adresses de laboratoires : les adresses étrangères ou incomplètes ne comptent pas.'],
+    ['Pays', fmt(flat('countries').size), 'partenaires',
+      'Pays d’affiliation déclarés dans HAL. Une publication peut en compter plusieurs.'],
+    ['Types', fmt(new Set(rows.map((r) => r.type).filter(Boolean)).size), 'de documents',
+      'Types de documents HAL (article, communication, poster, logiciel…).']
   ];
-  $('kpis').innerHTML = kpi.map(([l, v, s, c]) => `
-    <div class="kpi ${c || ''}"><div class="k-label">${esc(l)}</div><div class="k-value">${v}</div><div class="k-sub">${esc(s)}</div></div>`).join('');
+  $('kpis').innerHTML = kpi.map(([l, v, s, c, t]) => {
+    // la quatrième valeur est la classe CSS quand elle vaut 'accent', sinon l'infobulle
+    if (c && c !== 'accent') { t = c; c = ''; }
+    return `
+    <div class="kpi ${c || ''}" data-tip="<b>${esc(l)}</b> <span>· ${esc(s)}</span><br>${esc(t || '')}">
+      <div class="k-label">${esc(l)}</div><div class="k-value">${v}</div><div class="k-sub">${esc(s)}</div></div>`;
+  }).join('');
 
   /* années */
   const years = countBy(rows, (r) => String(r.year)).sort((a, b) => a[0].localeCompare(b[0]));
   const lastYear = years.length ? years[years.length - 1][0] : null;
   const maxYear = DATA.length ? Math.max(...DATA.map((r) => Number(r.year))) : null;
   const partial = lastYear && Number(lastYear) === maxYear;
-  columns($('chartYears'), years.map(([y, v]) => ({ label: y, v, partial: y === lastYear && partial })));
+  columns($('chartYears'), years.map(([y, v]) => ({ label: y, v, partial: y === lastYear && partial })), { total: n });
   $('yearsNote').textContent = years.length >= 2 && partial
     ? `${lastYear} n’est pas une année pleine : ${fmt(years[years.length - 1][1])} publications à ce jour, contre ${fmt(years[years.length - 2][1])} en ${years[years.length - 2][0]}.`
     : (years.length === 1 ? `${lastYear} : ${fmt(years[0][1])} dépôt${years[0][1] > 1 ? 's' : ''} avec ces filtres.` : '');
@@ -877,7 +902,7 @@ function render() {
 
   /* domaines */
   const doms = countBy(rows, (r) => r.domains).slice(0, 8).map(([d, v]) => ({ label: DOMAIN(d), v }));
-  hbars($('chartDomains'), doms);
+  hbars($('chartDomains'), doms, { total: n });
 
   /* pays */
   const pays = countBy(rows, (r) => r.countries).slice(0, 10);
@@ -891,19 +916,19 @@ function render() {
 
   /* villes */
   const cities = countBy(rows, (r) => r.cities).slice(0, 10).map(([c, v]) => ({ label: c, v }));
-  hbars($('chartCities'), cities);
+  hbars($('chartCities'), cities, { total: n, unit: 'publications' });
 
   /* labos */
   const labs = countBy(rows, (r) => r.labs).slice(0, 10).map(([l, v]) => ({ label: l, v }));
-  hbars($('chartLabs'), labs);
+  hbars($('chartLabs'), labs, { total: n, unit: 'publications' });
 
   /* organismes */
   const orgs = countBy(rows, (r) => r.orgs).slice(0, 8).map(([o, v]) => ({ label: shortOrg(o), v }));
-  hbars($('chartOrgs'), orgs);
+  hbars($('chartOrgs'), orgs, { total: n, unit: 'publications' });
 
   /* mots-clés */
   const kws = countBy(rows, (r) => r.keywords).slice(0, 30).map(([k, v]) => ({ label: k, v }));
-  cloud($('chartKeywords'), kws);
+  cloud($('chartKeywords'), kws, { total: n });
 
   /* carte + réseau */
   buildWorld($('worldWrap'), rows);
@@ -1105,7 +1130,7 @@ function applyTheme(t) {
 }
 
 function bind() {
-  ['worldWrap', 'mapWrap', 'netWrap'].forEach((id) => {
+  ['viewOv', 'viewGeo'].forEach((id) => {
     const el = $(id);
     if (el) bindTips(el);
   });

@@ -306,9 +306,14 @@ h1, h2, h3, h4 { font-weight: 600; letter-spacing: -0.03em; line-height: 1.1; te
   position: fixed; z-index: 60; pointer-events: none; transform: translate(-50%, -140%);
   background: var(--panel); color: var(--ink); border: 1px solid var(--line-2);
   border-radius: 7px; padding: 5px 9px; font-size: 12px; line-height: 1.35;
-  box-shadow: var(--shadow); white-space: nowrap;
+  box-shadow: var(--shadow); max-width: 300px; white-space: normal; text-align: left;
 }
 .tip b { font-weight: 600; }
+.kpi[data-tip], .hbar[data-tip], .col[data-tip], .legend-row[data-tip], .cloud span[data-tip] { cursor: help; }
+.hbar:hover .fill { opacity: .78; }
+.hbar:hover .lbl { color: var(--ink); }
+.legend-row:hover .nm { color: var(--ink); }
+.col:hover .bar { filter: brightness(1.06); }
 .tip span { color: var(--muted); }
 
 /* ---------- carte du monde ---------- */
