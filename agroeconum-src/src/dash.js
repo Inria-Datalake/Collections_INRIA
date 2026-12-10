@@ -107,6 +107,35 @@ function slugFromPath() {
   return (parts[parts.length - 1] || '').toLowerCase();
 }
 
+/* ------------------------------------------------------------------ infobulle */
+
+function tipShow(html, ev) {
+  const t = $('tip');
+  if (!t) return;
+  t.innerHTML = html;
+  t.hidden = false;
+  t.style.left = ev.clientX + 'px';
+  t.style.top = ev.clientY + 'px';
+}
+
+function tipHide() {
+  const t = $('tip');
+  if (t) t.hidden = true;
+}
+
+function bindTips(root) {
+  root.addEventListener('pointerover', (e) => {
+    const g = e.target.closest('[data-tip]');
+    if (g) tipShow(g.dataset.tip, e);
+  });
+  root.addEventListener('pointermove', (e) => {
+    const g = e.target.closest('[data-tip]');
+    if (g) tipShow(g.dataset.tip, e);
+    else tipHide();
+  });
+  root.addEventListener('pointerleave', tipHide);
+}
+
 /* ------------------------------------------------------------------ state */
 
 const state = { years: new Set(), types: new Set(), labs: new Set(), pays: new Set(), authors: new Set() };
@@ -360,6 +389,7 @@ function render() {
   cloud($('chartKeywords'), kws);
 
   /* carte + réseau */
+  buildWorld($('worldWrap'), rows);
   buildMap($('mapWrap'), rows);
   buildNet($('netWrap'), rows);
 
@@ -383,7 +413,7 @@ function buildMap(el, rows) {
 
   const circles = known.map(([name, x, y]) => {
     const v = counts.get(name);
-    return `<g><title>${esc(name)} : ${fmt(v)} dépôt${v > 1 ? 's' : ''}</title>
+    return `<g class="city" data-tip="<b>${esc(name)}</b> <span>· ${fmt(v)} publication${v > 1 ? 's' : ''}</span>">
       <circle class="halo" cx="${x}" cy="${y}" r="${(r(v) * 1.7).toFixed(1)}"></circle>
       <circle class="dot" cx="${x}" cy="${y}" r="${r(v).toFixed(1)}"></circle></g>`;
   }).join('');
@@ -403,6 +433,46 @@ function buildMap(el, rows) {
   $('mapNote').textContent = missing.length
     ? 'Hors carte : ' + missing.map(([c, v]) => `${c} (${v})`).join(', ') + '.'
     : '';
+}
+
+/* ------------------------------------------------------------------ monde */
+
+function buildWorld(el, rows) {
+  const W = GEO.world;
+  const counts = new Map(countBy(rows, (r) => r.countries));
+  const known = [...counts.entries()]
+    .filter(([c]) => W.at[c])
+    .map(([c, v]) => ({ c, v, x: W.at[c][0], y: W.at[c][1] }))
+    .sort((a, b) => b.v - a.v);
+  const max = Math.max(1, ...known.map((d) => d.v));
+  const rad = (v) => 3 + Math.sqrt(v / max) * 17;
+  const labelled = known.slice(0, 5).map((d) => d.c);
+
+  const dots = known.map((d) => `<g class="wpt" data-tip="<b>${esc(d.c)}</b> <span>· ${fmt(d.v)} publication${d.v > 1 ? 's' : ''}</span>">
+      <circle class="whalo" cx="${d.x}" cy="${d.y}" r="${(rad(d.v) * 1.8).toFixed(1)}"></circle>
+      <circle class="wdot" cx="${d.x}" cy="${d.y}" r="${rad(d.v).toFixed(1)}"></circle></g>`).join('');
+
+  // étiquettes des cinq premiers pays, décalées verticalement pour ne pas se
+  // chevaucher quand ils sont voisins (cas de l'Europe de l'Ouest)
+  const placed = [];
+  const labels = known.filter((d) => labelled.includes(d.c)).map((d) => {
+    const right = d.x < W.w * 0.72;
+    let ly = d.y + 3;
+    let guard = 0;
+    while (placed.some((p) => Math.abs(p.ly - ly) < 11 && Math.abs(p.x - d.x) < 92) && guard < 4) {
+      ly += 12;
+      guard += 1;
+    }
+    placed.push({ x: d.x, ly });
+    return `<text class="wlab" x="${(d.x + (right ? rad(d.v) + 5 : -rad(d.v) - 5)).toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="${right ? 'start' : 'end'}">${esc(d.c)}</text>`;
+  }).join('');
+
+  el.innerHTML = `<svg class="world-svg" viewBox="0 0 ${W.w} ${W.h}" role="img" aria-label="Carte du monde des pays d’affiliation">
+      <path class="wland" d="${W.land}"></path>${dots}${labels}</svg>`;
+
+  const missing = [...counts.entries()].filter(([c]) => !W.at[c]).sort((a, b) => b[1] - a[1]);
+  $('worldNote').innerHTML = `<b>${fmt(known.length)}</b> pays cartographiés sur ${fmt(counts.size)}. Taille des bulles proportionnelle au nombre de publications.`
+    + (missing.length ? ` Hors carte : ${missing.map(([c, v]) => `${esc(c)} (${fmt(v)})`).join(', ')}.` : '');
 }
 
 /* ------------------------------------------------------------------ network */
@@ -486,7 +556,7 @@ function buildNet(el, rows) {
       stroke-width="${(0.5 + (l.w / maxW) * 2).toFixed(2)}" opacity="${(0.08 + (l.w / maxW) * 0.3).toFixed(2)}"></line>`).join('');
 
   const labelledIdx = [...degree.keys()].sort((a, b) => degree[b] - degree[a]).slice(0, 7);
-  const dots = nodes.map((nd, i) => `<g><title>${esc(nd.name)} : ${fmt(nd.c)} dépôts</title>
+  const dots = nodes.map((nd, i) => `<g class="npt" data-tip="<b>${esc(nd.name)}</b> <span>· ${fmt(nd.c)} publication${nd.c > 1 ? 's' : ''}</span>">
       <circle class="n" cx="${nd.x.toFixed(1)}" cy="${nd.y.toFixed(1)}" r="${rad(i).toFixed(1)}"></circle></g>`).join('');
   const labels = labelledIdx.map((i) => {
     const nd = nodes[i];
@@ -518,6 +588,10 @@ function applyTheme(t) {
 }
 
 function bind() {
+  ['worldWrap', 'mapWrap', 'netWrap'].forEach((id) => {
+    const el = $(id);
+    if (el) bindTips(el);
+  });
   $('vOv').addEventListener('click', () => showView('ov'));
   $('vMap').addEventListener('click', () => showView('geo'));
   if (location.hash === '#carte') showView('geo');

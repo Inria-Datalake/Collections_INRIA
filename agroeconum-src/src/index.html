@@ -133,10 +133,16 @@
       <div class="head">
         <div class="eyebrow">Carte &amp; réseau</div>
         <h1>Où et avec qui se publie la recherche</h1>
-        <p class="lede">Les mêmes filtres s’appliquent aux deux vues : villes de publication recomposées depuis les adresses des laboratoires, et réseau des co-signatures.</p>
+        <p class="lede">Les mêmes filtres s’appliquent à toutes les cartes : pays d’affiliation déclarés dans HAL, villes recomposées depuis les adresses des laboratoires, et réseau des co-signatures. Survolez un point pour son nom.</p>
       </div>
 
-      <div class="split">
+      <div class="grid">
+        <section class="card w12">
+          <div class="card-head"><h2 class="card-title">Carte du monde</h2><span class="card-sub">pays d’affiliation</span></div>
+          <div id="worldWrap"></div>
+          <p class="card-note" id="worldNote"></p>
+        </section>
+
         <section class="card">
           <div class="card-head"><h2 class="card-title">Villes de publication</h2><span class="card-sub">France</span></div>
           <div id="mapWrap"></div>
@@ -158,5 +164,6 @@
 </div>
 
 <script>__JS__</script>
+<div class="tip" id="tip" hidden></div>
 </body>
 </html>

@@ -301,6 +301,31 @@ h1, h2, h3, h4 { font-weight: 600; letter-spacing: -0.03em; line-height: 1.1; te
 .net-svg .n { fill: var(--accent); opacity: 0.9; }
 .net-svg .netlab { font-size: 10px; }
 
+/* ---------- infobulle ---------- */
+.tip {
+  position: fixed; z-index: 60; pointer-events: none; transform: translate(-50%, -140%);
+  background: var(--panel); color: var(--ink); border: 1px solid var(--line-2);
+  border-radius: 7px; padding: 5px 9px; font-size: 12px; line-height: 1.35;
+  box-shadow: var(--shadow); white-space: nowrap;
+}
+.tip b { font-weight: 600; }
+.tip span { color: var(--muted); }
+
+/* ---------- carte du monde ---------- */
+.world-svg { display: block; width: 100%; height: auto; }
+.world-svg .wland { fill: color-mix(in srgb, var(--accent) 7%, var(--panel)); stroke: var(--line-2); stroke-width: 0.6; }
+.world-svg .whalo { fill: var(--accent); opacity: 0.16; }
+.world-svg .wdot { fill: var(--accent); opacity: 0.9; }
+.world-svg .wlab {
+  font-family: var(--font); font-weight: 600; font-size: 10px; fill: var(--ink);
+  paint-order: stroke; stroke: var(--panel); stroke-width: 3px; stroke-linejoin: round;
+}
+.map-svg .city, .world-svg .wpt, .net-svg .npt { cursor: pointer; }
+.map-svg .city:hover .dot, .world-svg .wpt:hover .wdot { fill: var(--accent-2); }
+[data-theme="dark"] .map-svg .city:hover .dot, [data-theme="dark"] .world-svg .wpt:hover .wdot { fill: var(--accent); }
+.map-svg .city:hover .halo, .world-svg .wpt:hover .whalo { opacity: 0.3; }
+.net-svg .npt:hover .n { opacity: 1; }
+
 /* ---------- responsive ---------- */
 @media (max-width: 1080px) {
   .card, .card.w4, .card.w5, .card.w7 { grid-column: span 6; }
