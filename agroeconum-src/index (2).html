@@ -1,0 +1,607 @@
+'use strict';
+
+/* ------------------------------------------------------------------ config */
+
+const COLLECTIONS = {
+  agroeconum: {
+    eyebrow: 'Inria DataLake · HAL · collection Agroeconum',
+    title: 'Agroécologie et numérique',
+    collection: 'Agroeconum',
+    accent: '#3e9fb5',
+    accent2: '#126c81'
+  },
+  interstices: {
+    eyebrow: 'Inria DataLake · HAL · collection Interstices',
+    title: 'Interstices',
+    collection: 'Interstices'
+  },
+  pepr_santenum: {
+    eyebrow: 'Inria DataLake · HAL · collection PEPR Santé Numérique',
+    title: 'Santé numérique',
+    collection: 'PEPR Santé Numérique'
+  }
+};
+
+const CITY_FIX = {
+  "Bâtiment Bois de l'Etang5 bd DescartesCh": 'Champs-sur-Marne',
+  'chemin de Borde-Rouge -Auzeville Tolosan': 'Castanet-Tolosan',
+  'avenue de la pomme de Pin - CS  Ardon - ': 'Orléans',
+  "Inovallée655 avenue de l'Europe38330 Mon": 'Montbonnot-Saint-Martin',
+  'Av. Blanco Encalada  Piso 7 Santiago de ': 'Santiago',
+  'Université de Picardie Jules Verne - 33 ': 'Amiens',
+  'RUE VOLTAIRE94270 LE KREMLIN-BICÊTREFRAN': 'Le Kremlin-Bicêtre',
+  'LUSIGNAN': 'Lusignan', 'MONTFAVET CEDEX': 'Montfavet', 'VILLEJUIF': 'Villejuif',
+  'PETIT BOURG': 'Petit-Bourg', 'ANTONY': 'Antony', 'VILLEURBANNE CEDEX': 'Villeurbanne',
+  'CASTANET-TOLOSAN CEDEX': 'Castanet-Tolosan', 'Montferrier sur Lez': 'Montferrier-sur-Lez',
+  'Castanet Tolosan': 'Castanet-Tolosan'
+};
+
+const DOMAINS = {
+  'Life Sciences [q-bio]': 'Sciences du vivant',
+  'Computer Science [cs]': 'Informatique',
+  'Environmental Sciences': 'Sciences de l’environnement',
+  'Humanities and Social Sciences': 'Sciences humaines et sociales',
+  'Mathematics [math]': 'Mathématiques',
+  'Sciences of the Universe [physics]': 'Sciences de la Terre',
+  'Statistics [stat]': 'Statistiques',
+  'Engineering Sciences [physics]': 'Sciences pour l’ingénieur',
+  'Physics [physics]': 'Physique',
+  'Cognitive science': 'Sciences cognitives',
+  'Chemical Sciences': 'Chimie',
+  'Quantitative Finance [q-fin]': 'Finance quantitative'
+};
+const DOMAIN = (d) => DOMAINS[d] || String(d).replace(/\s*\[[^\]]+\]/g, '');
+const DOCTYPES = {
+  COMM: 'Communication', POSTER: 'Poster', ART: 'Article', UNDEFINED: 'Non défini', OTHER: 'Autre',
+  MEM: 'Mémoire', SOFTWARE: 'Logiciel', LECTURE: 'Cours', VIDEO: 'Vidéo', PRESCONF: 'Présentation',
+  BLOG: 'Billet de blog', REPORT: 'Rapport', COUV: 'Couverture', THESE: 'Thèse', HDR: 'HDR',
+  OUVRAGE: 'Ouvrage', DOUV: 'Direction d’ouvrage'
+};
+
+const ORGS = {
+  'Institut National de Recherche pour l’Agriculture, l’Alimentation et l’Environnement': 'INRAE',
+  'Institut National de Recherche en Informatique et en Automatique': 'Inria',
+  'Centre de Coopération Internationale en Recherche Agronomique pour le Développement': 'CIRAD',
+  'Institut National Polytechnique (Toulouse)': 'INP Toulouse',
+  'Institut National de la Recherche Agronomique': 'INRA',
+  'Centre National de la Recherche Scientifique': 'CNRS'
+};
+
+const RAMP = ['#126c81', '#1f8098', '#2b92a9', '#3e9fb5', '#5fb3c6', '#7fc4d4', '#a0d5e1', '#c2e5ee'];
+const GEO = __GEO__;
+
+/* ------------------------------------------------------------------ utils */
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const fmt = (n) => Number(n).toLocaleString('fr-FR');
+const pct1 = (n) => (Math.round(n * 10) / 10).toLocaleString('fr-FR');
+const uniq = (arr) => [...new Set(arr)];
+
+function countBy(rows, pick) {
+  const m = new Map();
+  for (const r of rows) {
+    const v = pick(r);
+    if (Array.isArray(v)) { for (const x of uniq(v)) if (x) m.set(x, (m.get(x) || 0) + 1); }
+    else if (v) m.set(v, (m.get(v) || 0) + 1);
+  }
+  return [...m.entries()].sort((a, b) => b[1] - a[1] || String(a[0]).localeCompare(String(b[0]), 'fr'));
+}
+
+function shortOrg(name) {
+  if (ORGS[name]) return ORGS[name];
+  return name.length > 36 ? name.slice(0, 34).replace(/[ ,;:]+$/, '') + '…' : name;
+}
+
+const CITY_KEY = Object.fromEntries(Object.entries(CITY_FIX).map(([k, v]) => [k.trim(), v]));
+function fixCity(c) {
+  if (!c) return '';
+  const v = String(c).trim();
+  if (!v || /^non renseign/i.test(v)) return '';
+  return CITY_KEY[v] || v;
+}
+
+function slugFromPath() {
+  const parts = location.pathname.split('/').filter(Boolean);
+  if (parts.length && /\.html?$/i.test(parts[parts.length - 1])) parts.pop();
+  return (parts[parts.length - 1] || '').toLowerCase();
+}
+
+/* ------------------------------------------------------------------ state */
+
+const state = { years: new Set(), types: new Set(), labs: new Set(), pays: new Set(), authors: new Set() };
+let DATA = [];
+let CFG = {};
+let VIEW = 'ov';
+
+function activeCount() {
+  return state.years.size + state.types.size + state.labs.size + state.pays.size + state.authors.size;
+}
+
+function matches(r) {
+  if (state.years.size && !state.years.has(String(r.year))) return false;
+  if (state.types.size && !state.types.has(r.type)) return false;
+  if (state.labs.size && !r.labs.some((v) => state.labs.has(v))) return false;
+  if (state.pays.size && !r.countries.some((v) => state.pays.has(v))) return false;
+  if (state.authors.size && !r.authorList.some((a) => state.authors.has(a))) return false;
+  return true;
+}
+
+/* ------------------------------------------------------------------ facets */
+
+function buildFacets() {
+  const years = countBy(DATA, (r) => String(r.year));
+  const types = countBy(DATA, (r) => r.type);
+  const labs = countBy(DATA, (r) => r.labs);
+  const pays = countBy(DATA, (r) => r.countries);
+  const authors = countBy(DATA, (r) => r.authorList);
+
+  facet($('facetYears'), 'Année', 'years', years.map(([v, n]) => ({ v, n, label: v })), false);
+  facet($('facetTypes'), 'Type de document', 'types', types.map(([v, n]) => ({ v, n, label: DOCTYPES[v] || v })), false);
+  facet($('facetLabs'), 'Laboratoire', 'labs', labs.map(([v, n]) => ({ v, n, label: v })), true);
+  facet($('facetPays'), 'Pays', 'pays', pays.map(([v, n]) => ({ v, n, label: COUNTRY(v) })), false);
+  facet($('facetAuthors'), 'Auteur', 'authors', authors.map(([v, n]) => ({ v, n, label: v })), true, 24);
+}
+
+const COUNTRY = (c) => String(c || '—');
+
+function facet(el, name, key, items, searchable, limit) {
+  const wrap = document.createElement('div');
+  wrap.className = 'facet';
+  wrap.dataset.key = key;
+  wrap.innerHTML = `
+    <button class="facet-head" type="button" aria-expanded="true">
+      <span class="facet-name">${esc(name)}</span>
+      <span class="facet-meta"><span class="on" data-on></span><span>${items.length}</span>
+        <svg class="chev" viewBox="0 0 12 12"><path d="M2 4l4 4 4-4"/></svg>
+      </span>
+    </button>
+    <div class="facet-body">
+      ${searchable ? `<div class="search"><svg viewBox="0 0 12 12"><circle cx="5" cy="5" r="3.4"/><path d="M8 8l3 3"/></svg><input type="search" placeholder="Rechercher…" aria-label="Rechercher dans ${esc(name)}"></div>` : ''}
+      <div class="list"></div>
+    </div>`;
+  el.appendChild(wrap);
+
+  const list = wrap.querySelector('.list');
+  const input = wrap.querySelector('input');
+  let shown = limit ? items.slice(0, limit) : items;
+
+  const paint = () => {
+    const q = (input ? input.value : '').trim().toLowerCase();
+    const pool = q ? items.filter((it) => it.label.toLowerCase().includes(q)) : shown;
+    list.innerHTML = pool.length
+      ? pool.map((it) => `
+        <button class="opt" type="button" data-v="${esc(it.v)}" aria-pressed="${state[key].has(it.v)}">
+          <span class="box"><svg viewBox="0 0 10 10"><path d="M1.5 5.2l2.3 2.3 4.7-5"/></svg></span>
+          <span class="txt" title="${esc(it.label)}">${esc(it.label)}</span>
+          <span class="n">${fmt(it.n)}</span>
+        </button>`).join('')
+      : '<div class="empty-note">Aucun résultat</div>';
+    wrap.querySelector('[data-on]').textContent = state[key].size ? state[key].size + ' ✓' : '';
+  };
+
+  list.addEventListener('click', (e) => {
+    const b = e.target.closest('.opt');
+    if (!b) return;
+    const v = b.dataset.v;
+    if (state[key].has(v)) state[key].delete(v); else state[key].add(v);
+    b.setAttribute('aria-pressed', state[key].has(v));
+    wrap.querySelector('[data-on]').textContent = state[key].size ? state[key].size + ' ✓' : '';
+    render();
+  });
+  if (input) input.addEventListener('input', paint);
+  wrap.querySelector('.facet-head').addEventListener('click', (e) => {
+    const f = e.currentTarget.closest('.facet');
+    f.classList.toggle('collapsed');
+    e.currentTarget.setAttribute('aria-expanded', String(!f.classList.contains('collapsed')));
+  });
+  paint();
+}
+
+function syncFacets() {
+  document.querySelectorAll('.facet').forEach((f) => {
+    const key = f.dataset.key;
+    f.querySelectorAll('.opt').forEach((b) => b.setAttribute('aria-pressed', state[key].has(b.dataset.v)));
+    f.querySelector('[data-on]').textContent = state[key].size ? state[key].size + ' ✓' : '';
+  });
+}
+
+/* ------------------------------------------------------------------ charts */
+
+function hbars(el, items, opts) {
+  opts = opts || {};
+  if (!items.length) { el.innerHTML = '<div class="empty-note">Aucune donnée avec ces filtres</div>'; return; }
+  const max = Math.max(1, ...items.map((i) => i.v));
+  el.innerHTML = items.map((it, i) => `
+    <div class="hbar ${i === 0 && !opts.noTop ? 'top' : ''}">
+      <span class="lbl" title="${esc(it.label)}">${esc(it.label)}</span>
+      <span class="val">${fmt(it.v)}${opts.suffix || ''}</span>
+      <span class="track"><span class="fill" style="width:${Math.max(2, Math.round((it.v / max) * 100))}%"></span></span>
+    </div>`).join('');
+}
+
+function columns(el, items) {
+  if (!items.length) { el.innerHTML = '<div class="empty-note">Aucune donnée</div>'; return; }
+  const max = Math.max(1, ...items.map((i) => i.v));
+  const H = 128;
+  el.innerHTML = items.map((it) => `
+    <div class="col ${it.partial ? 'partial' : ''}" title="${esc(it.label)} : ${fmt(it.v)} dépôts">
+      <span class="num">${fmt(it.v)}</span>
+      <div class="bar" style="height:${Math.max(3, Math.round((it.v / max) * H))}px"></div>
+      <span class="yr">${esc(it.label)}</span>
+    </div>`).join('');
+}
+
+function donut(el, legendEl, items, centerValue, centerLabel) {
+  const total = items.reduce((s, i) => s + i.v, 0) || 1;
+  const R = 54, C = 2 * Math.PI * R;
+  let off = 0;
+  const segs = items.map((it, i) => {
+    const len = (it.v / total) * C;
+    const s = `<circle class="ring" cx="66" cy="66" r="${R}" stroke="${it.color || RAMP[i % RAMP.length]}"
+      stroke-dasharray="${Math.max(0, len - 2)} ${C - Math.max(0, len - 2)}" stroke-dashoffset="${-off}"></circle>`;
+    off += len;
+    return s;
+  }).join('');
+  el.innerHTML = `<svg viewBox="0 0 132 132"><circle class="ring-bg" cx="66" cy="66" r="${R}"></circle>${segs}</svg>
+    <div class="center"><b>${esc(centerValue)}</b><span>${esc(centerLabel || '')}</span></div>`;
+  if (legendEl) {
+    legendEl.innerHTML = items.map((it, i) => `
+      <div class="legend-row">
+        <span class="sw" style="background:${it.color || RAMP[i % RAMP.length]}"></span>
+        <span class="nm" title="${esc(it.label)}">${esc(it.label)}</span>
+        <span class="vl">${fmt(it.v)} · ${Math.round((it.v / total) * 100)} %</span>
+      </div>`).join('');
+  }
+}
+
+function cloud(el, items) {
+  if (!items.length) { el.innerHTML = '<div class="empty-note">Aucun mot-clé</div>'; return; }
+  const max = items[0].v, min = items[items.length - 1].v;
+  el.innerHTML = items.map((it, i) => {
+    const t = max === min ? 0.5 : (it.v - min) / (max - min);
+    const size = 12.5 + t * 17;
+    const color = RAMP[Math.min(RAMP.length - 1, Math.max(0, RAMP.length - 1 - Math.round(t * 6)))];
+    return `<span title="${esc(it.label)} : ${fmt(it.v)} dépôts" style="font-size:${size.toFixed(1)}px;color:${color}">${esc(it.label)}</span>`;
+  }).join('');
+}
+
+/* ------------------------------------------------------------------ views */
+
+function headLine(rows) {
+  const n = rows.length, all = DATA.length;
+  if (!n) return 'Aucune publication ne correspond aux filtres sélectionnés.';
+  const years = rows.map((r) => r.year).filter((y) => y);
+  const yMin = years.length ? Math.min(...years) : null, yMax = years.length ? Math.max(...years) : null;
+  const span = years.length ? (yMin === yMax ? String(yMin) : `${yMin}–${yMax}`) : '—';
+  const inria = rows.filter((r) => r.inria).length;
+  const labs = new Set(rows.flatMap((r) => r.labs)).size;
+  const cities = new Set(rows.flatMap((r) => r.cities)).size;
+  const scope = n === all ? `${fmt(n)} publications HAL` : `${fmt(n)} publications sur ${fmt(all)}`;
+  return `${scope} · ${span} : <b>${pct1((inria / n) * 100)} %</b> rattachées à Inria, <b>${fmt(labs)}</b> laboratoires, <b>${fmt(cities)}</b> villes.`;
+}
+
+function render() {
+  const rows = DATA.filter(matches);
+  const n = rows.length;
+
+  $('countPill').innerHTML = `<b>${fmt(n)}</b>${n === DATA.length ? ' publications' : ' / ' + fmt(DATA.length)}`;
+  $('lede').innerHTML = headLine(rows);
+  $('resetBtn').disabled = activeCount() === 0;
+  $('resetBtn').textContent = activeCount() ? `Tout effacer (${activeCount()})` : 'Tout effacer';
+
+  /* KPIs */
+  const inria = rows.filter((r) => r.inria).length;
+  const flat = (key) => new Set(rows.flatMap((r) => r[key] || []));
+  const kpi = [
+    ['Publications', fmt(n), n === DATA.length ? 'publications HAL' : `sur ${fmt(DATA.length)}`],
+    ['Rattachement Inria', n ? pct1((inria / n) * 100) + ' <small>%</small>' : '—', `${fmt(inria)} publications`, 'accent'],
+    ['Auteurs', fmt(new Set(rows.flatMap((r) => r.authorList)).size), 'signataires'],
+    ['Laboratoires', fmt(flat('labs').size), 'entités'],
+    ['Organismes', fmt(flat('orgs').size), 'institutions'],
+    ['Villes', fmt(flat('cities').size), 'sites'],
+    ['Pays', fmt(flat('countries').size), 'partenaires'],
+    ['Types', fmt(new Set(rows.map((r) => r.type).filter(Boolean)).size), 'de documents']
+  ];
+  $('kpis').innerHTML = kpi.map(([l, v, s, c]) => `
+    <div class="kpi ${c || ''}"><div class="k-label">${esc(l)}</div><div class="k-value">${v}</div><div class="k-sub">${esc(s)}</div></div>`).join('');
+
+  /* années */
+  const years = countBy(rows, (r) => String(r.year)).sort((a, b) => a[0].localeCompare(b[0]));
+  const lastYear = years.length ? years[years.length - 1][0] : null;
+  const maxYear = DATA.length ? Math.max(...DATA.map((r) => Number(r.year))) : null;
+  const partial = lastYear && Number(lastYear) === maxYear;
+  columns($('chartYears'), years.map(([y, v]) => ({ label: y, v, partial: y === lastYear && partial })));
+  $('yearsNote').textContent = years.length >= 2 && partial
+    ? `${lastYear} n’est pas une année pleine : ${fmt(years[years.length - 1][1])} publications à ce jour, contre ${fmt(years[years.length - 2][1])} en ${years[years.length - 2][0]}.`
+    : (years.length === 1 ? `${lastYear} : ${fmt(years[0][1])} dépôt${years[0][1] > 1 ? 's' : ''} avec ces filtres.` : '');
+
+  /* rattachement Inria */
+  donut($('chartInria'), $('legendInria'), [
+    { label: 'Inria', v: inria, color: 'var(--accent)' },
+    { label: 'Hors Inria', v: n - inria, color: 'var(--line-2)' }
+  ], n ? Math.round((inria / n) * 100) + ' %' : '—', 'rattachées à Inria');
+
+  /* types */
+  const types = countBy(rows, (r) => r.type);
+  const topT = types.slice(0, 5).map(([t, v]) => ({ label: DOCTYPES[t] || t, v }));
+  const restT = types.slice(5).reduce((s, [, v]) => s + v, 0);
+  if (restT) topT.push({ label: `Autres (${types.length - 5})`, v: restT });
+  donut($('chartTypes'), $('legendTypes'), topT, fmt(types.length), 'types');
+
+  /* domaines */
+  const doms = countBy(rows, (r) => r.domains).slice(0, 8).map(([d, v]) => ({ label: DOMAIN(d), v }));
+  hbars($('chartDomains'), doms);
+
+  /* pays */
+  const pays = countBy(rows, (r) => r.countries).slice(0, 10);
+  const EU = new Set(['France', 'Italy', 'Spain', 'Germany', 'Belgium', 'Netherlands', 'Czechia', 'Denmark', 'Finland', 'Poland', 'Portugal', 'Sweden', 'Austria', 'Ireland', 'Greece', 'Luxembourg', 'Slovenia', 'Slovakia', 'Romania', 'Hungary', 'Bulgaria', 'Croatia', 'Estonia', 'Latvia', 'Lithuania', 'Malta', 'Cyprus']);
+  const foreign = rows.filter((r) => r.countries.some((c) => c !== 'France')).length;
+  $('chartPays').innerHTML = pays.map(([c, v]) => `
+    <tr><td class="nm">${esc(COUNTRY(c))}</td><td class="num">${fmt(v)}</td><td class="num">${Math.round((v / (n || 1)) * 100)} %</td></tr>`).join('')
+    || '<tr><td class="nm" colspan="3">Aucune donnée</td></tr>';
+  $('stackPays').innerHTML = `<i style="width:${((n - foreign) / (n || 1)) * 100}%;background:var(--accent)"></i><i style="width:${(foreign / (n || 1)) * 100}%;background:var(--line-2)"></i>`;
+  $('paysNote').textContent = `${Math.round((foreign / (n || 1)) * 100)} % des publications associent au moins un partenaire étranger. Une publication peut avoir plusieurs pays : les parts ne s’additionnent pas à 100 %.`;
+
+  /* villes */
+  const cities = countBy(rows, (r) => r.cities).slice(0, 10).map(([c, v]) => ({ label: c, v }));
+  hbars($('chartCities'), cities);
+
+  /* labos */
+  const labs = countBy(rows, (r) => r.labs).slice(0, 10).map(([l, v]) => ({ label: l, v }));
+  hbars($('chartLabs'), labs);
+
+  /* organismes */
+  const orgs = countBy(rows, (r) => r.orgs).slice(0, 8).map(([o, v]) => ({ label: shortOrg(o), v }));
+  hbars($('chartOrgs'), orgs);
+
+  /* mots-clés */
+  const kws = countBy(rows, (r) => r.keywords).slice(0, 30).map(([k, v]) => ({ label: k, v }));
+  cloud($('chartKeywords'), kws);
+
+  /* carte + réseau */
+  buildMap($('mapWrap'), rows);
+  buildNet($('netWrap'), rows);
+
+  $('footGeo').innerHTML = $('foot').innerHTML;
+  $('foot').innerHTML = `Source : export AureHAL, collection ${esc(CFG.collection || 'AgroEconum')}, ${fmt(DATA.length)} publications extraites le ${dateFr()}. Villes déduites des adresses des laboratoires.`;
+}
+
+function dateFr() {
+  const d = new Date().toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+  return d.replace(/^1 /, '1er ');
+}
+
+/* ------------------------------------------------------------------ map */
+
+function buildMap(el, rows) {
+  const counts = new Map(countBy(rows, (r) => r.cities));
+  const known = GEO.cities.filter(([name]) => counts.has(name));
+  const max = Math.max(1, ...known.map(([name]) => counts.get(name)));
+  const r = (v) => 3.2 + Math.sqrt(v / max) * 15;
+  const labelled = [...known].sort((a, b) => counts.get(b[0]) - counts.get(a[0])).slice(0, 6).map(([n]) => n);
+
+  const circles = known.map(([name, x, y]) => {
+    const v = counts.get(name);
+    return `<g><title>${esc(name)} : ${fmt(v)} dépôt${v > 1 ? 's' : ''}</title>
+      <circle class="halo" cx="${x}" cy="${y}" r="${(r(v) * 1.7).toFixed(1)}"></circle>
+      <circle class="dot" cx="${x}" cy="${y}" r="${r(v).toFixed(1)}"></circle></g>`;
+  }).join('');
+
+  const labels = known.filter(([name]) => labelled.includes(name)).map(([name, x, y]) => {
+    const right = x < GEO.w * 0.62;
+    return `<text class="maplab" x="${(x + (right ? 9 : -9)).toFixed(1)}" y="${(y + 3).toFixed(1)}" text-anchor="${right ? 'start' : 'end'}">${esc(name)}</text>`;
+  }).join('');
+
+  const missing = [...counts.entries()].filter(([name]) => !GEO.cities.some(([n]) => n === name)).sort((a, b) => b[1] - a[1]);
+
+  el.innerHTML = `<svg class="map-svg" viewBox="0 0 ${GEO.w} ${GEO.h}" role="img" aria-label="Carte des villes de publication">
+      <path class="land" d="${GEO.outline}"></path>${circles}${labels}</svg>`;
+  $('mapLede').innerHTML = known.length
+    ? `<b>${fmt(known.length)}</b> villes cartographiées. ${known.length ? 'Taille des cercles proportionnelle au nombre de dépôts.' : ''}`
+    : 'Aucune ville cartographiée avec ces filtres.';
+  $('mapNote').textContent = missing.length
+    ? 'Hors carte : ' + missing.map(([c, v]) => `${c} (${v})`).join(', ') + '.'
+    : '';
+}
+
+/* ------------------------------------------------------------------ network */
+
+function buildNet(el, rows) {
+  const pair = new Map();
+  const authorCount = new Map();
+  rows.forEach((r) => {
+    const as = uniq(r.authorList);
+    as.forEach((a) => authorCount.set(a, (authorCount.get(a) || 0) + 1));
+    for (let i = 0; i < as.length; i++) {
+      for (let j = i + 1; j < as.length; j++) {
+        const k = as[i] < as[j] ? as[i] + '|' + as[j] : as[j] + '|' + as[i];
+        pair.set(k, (pair.get(k) || 0) + 1);
+      }
+    }
+  });
+
+  const keep = [...authorCount.entries()]
+    .filter(([, c]) => c >= 2)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 38);
+  const index = new Map(keep.map(([a], i) => [a, i]));
+  const n = keep.length;
+
+  if (n < 3) {
+    el.innerHTML = '<div class="empty-note">Pas assez de co-signatures avec ces filtres.</div>';
+    $('netLede').textContent = '';
+    return;
+  }
+
+  const W = 560, H = 520, cx = W / 2, cy = H / 2;
+  const nodes = keep.map(([name, c], i) => ({
+    name, c,
+    x: cx + Math.cos((i / n) * Math.PI * 2) * 170,
+    y: cy + Math.sin((i / n) * Math.PI * 2) * 170
+  }));
+
+  const links = [];
+  pair.forEach((w, k) => {
+    const [a, b] = k.split('|');
+    if (index.has(a) && index.has(b)) links.push({ a: index.get(a), b: index.get(b), w });
+  });
+  const maxW = Math.max(1, ...links.map((l) => l.w));
+
+  for (let it = 0; it < 140; it++) {
+    const k = it / 140;
+    for (let i = 0; i < n; i++) {
+      for (let j = i + 1; j < n; j++) {
+        let dx = nodes[j].x - nodes[i].x, dy = nodes[j].y - nodes[i].y;
+        let d2 = dx * dx + dy * dy || 0.01;
+        const d = Math.sqrt(d2);
+        const f = 2600 / d2;
+        dx /= d; dy /= d;
+        nodes[i].x -= dx * f * (1 - k * 0.5); nodes[i].y -= dy * f * (1 - k * 0.5);
+        nodes[j].x += dx * f * (1 - k * 0.5); nodes[j].y += dy * f * (1 - k * 0.5);
+      }
+    }
+    links.forEach((l) => {
+      const A = nodes[l.a], B = nodes[l.b];
+      let dx = B.x - A.x, dy = B.y - A.y;
+      const d = Math.sqrt(dx * dx + dy * dy) || 1;
+      const f = (d - 62) * 0.022 * (0.4 + l.w / maxW);
+      dx = (dx / d) * f; dy = (dy / d) * f;
+      A.x += dx; A.y += dy; B.x -= dx; B.y -= dy;
+    });
+    nodes.forEach((nd) => {
+      nd.x += (cx - nd.x) * 0.006; nd.y += (cy - nd.y) * 0.006;
+      nd.x = Math.max(34, Math.min(W - 34, nd.x));
+      nd.y = Math.max(24, Math.min(H - 24, nd.y));
+    });
+  }
+
+  const degree = new Array(n).fill(0);
+  links.forEach((l) => { degree[l.a] += l.w; degree[l.b] += l.w; });
+  const maxDeg = Math.max(1, ...degree);
+  const rad = (i) => 4 + (degree[i] / maxDeg) * 9;
+
+  const lines = links.map((l) => `<line x1="${nodes[l.a].x.toFixed(1)}" y1="${nodes[l.a].y.toFixed(1)}"
+      x2="${nodes[l.b].x.toFixed(1)}" y2="${nodes[l.b].y.toFixed(1)}"
+      stroke-width="${(0.5 + (l.w / maxW) * 2).toFixed(2)}" opacity="${(0.08 + (l.w / maxW) * 0.3).toFixed(2)}"></line>`).join('');
+
+  const labelledIdx = [...degree.keys()].sort((a, b) => degree[b] - degree[a]).slice(0, 7);
+  const dots = nodes.map((nd, i) => `<g><title>${esc(nd.name)} : ${fmt(nd.c)} dépôts</title>
+      <circle class="n" cx="${nd.x.toFixed(1)}" cy="${nd.y.toFixed(1)}" r="${rad(i).toFixed(1)}"></circle></g>`).join('');
+  const labels = labelledIdx.map((i) => {
+    const nd = nodes[i];
+    const right = nd.x < W * 0.6;
+    const nm = nd.name.length > 20 ? nd.name.slice(0, 19) + '…' : nd.name;
+    return `<text class="netlab" x="${(nd.x + (right ? rad(i) + 5 : -rad(i) - 5)).toFixed(1)}" y="${(nd.y + 3.5).toFixed(1)}" text-anchor="${right ? 'start' : 'end'}">${esc(nm)}</text>`;
+  }).join('');
+
+  el.innerHTML = `<svg class="net-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Réseau de co-signature">${lines}${dots}${labels}</svg>`;
+  $('netLede').innerHTML = `<b>${fmt(n)}</b> auteurs co-signataires, <b>${fmt(links.length)}</b> liens. Taille des cercles et épaisseur des liens proportionnelles au nombre de publications communes.`;
+}
+
+/* ------------------------------------------------------------------ ui */
+
+function showView(v) {
+  VIEW = v;
+  $('viewOv').hidden = v !== 'ov';
+  $('viewGeo').hidden = v !== 'geo';
+  $('vOv').setAttribute('aria-pressed', String(v === 'ov'));
+  $('vMap').setAttribute('aria-pressed', String(v === 'geo'));
+  if (v === 'geo') render();
+}
+
+function applyTheme(t) {
+  document.documentElement.dataset.theme = t;
+  $('iconSun').hidden = t === 'dark';
+  $('iconMoon').hidden = t !== 'dark';
+  try { localStorage.setItem('agroeconum-theme', t); } catch (e) {}
+}
+
+function bind() {
+  $('vOv').addEventListener('click', () => showView('ov'));
+  $('vMap').addEventListener('click', () => showView('geo'));
+  if (location.hash === '#carte') showView('geo');
+
+  $('themeBtn').addEventListener('click', () => {
+    applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+  });
+
+  $('resetBtn').addEventListener('click', () => {
+    Object.values(state).forEach((s) => s.clear());
+    syncFacets();
+    render();
+  });
+
+  $('filtersBtn').addEventListener('click', () => $('filters').classList.toggle('open'));
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') $('filters').classList.remove('open'); });
+  document.addEventListener('click', (e) => {
+    const f = $('filters');
+    if (f.classList.contains('open') && !f.contains(e.target) && e.target.id !== 'filtersBtn') f.classList.remove('open');
+  });
+}
+
+/* ------------------------------------------------------------------ boot */
+
+function normalize(raw) {
+  const arr = (v) => (Array.isArray(v) ? v.map((x) => String(x).trim()).filter(Boolean) : []);
+  return {
+    halId: raw.halId || '',
+    year: raw.year == null ? '' : String(raw.year),
+    type: raw.docType || 'UNDEFINED',
+    authorList: arr(raw.authors),
+    labs: arr(raw.labs),
+    orgs: arr(raw.orgs),
+    cities: arr(raw.cities).map(fixCity).filter(Boolean),
+    countries: arr(raw.countries),
+    domains: arr(raw.domains),
+    keywords: arr(raw.keywords),
+    inria: !!raw.inria,
+    centre: raw.centre || ''
+  };
+}
+
+async function boot() {
+  const slug = slugFromPath();
+  CFG = COLLECTIONS[slug] || { title: 'Tableau de bord', collection: slug, eyebrow: 'Inria DataLake · HAL' };
+
+  try {
+    const cfgRes = await fetch('dashboard.json', { cache: 'no-store' });
+    if (cfgRes.ok) Object.assign(CFG, await cfgRes.json());
+  } catch (e) { /* optionnel */ }
+
+  if (CFG.accent) document.documentElement.style.setProperty('--brand', CFG.accent);
+  if (CFG.glow || CFG.accent) document.documentElement.style.setProperty('--brand-dark', CFG.glow || CFG.accent);
+
+  $('eyebrow').textContent = CFG.eyebrow || 'Inria DataLake · HAL';
+  $('title').innerHTML = esc(CFG.title || 'Tableau de bord') + ' <em id="suffix"></em>';
+  document.title = (CFG.title || 'Tableau de bord') + ' — ' + (CFG.collection || 'HAL');
+
+  let data;
+  try {
+    if (window.__DATA__) {
+      data = window.__DATA__;
+    } else {
+      const res = await fetch('data/publications.json', { cache: 'no-store' });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      data = await res.json();
+    }
+  } catch (err) {
+    $('viewOv').innerHTML = `<div class="callout"><h3>Données indisponibles</h3>
+      <p style="font-size:13.5px;color:var(--ink-2)">Impossible de lire <code>data/publications.json</code> (${esc(err.message)}).
+      Ouvrez la page depuis son dossier servi par un serveur (GitHub Pages, ou <code>python3 -m http.server</code>) : le navigateur bloque la lecture locale des fichiers en <code>file://</code>.</p></div>`;
+    return;
+  }
+
+  DATA = data.map(normalize);
+  const sfx = $('suffix');
+  if (sfx) sfx.textContent = DATA.length
+    ? `${Math.min(...DATA.map((r) => Number(r.year)).filter(Boolean))}–${Math.max(...DATA.map((r) => Number(r.year)).filter(Boolean))}`
+    : '';
+
+  buildFacets();
+  bind();
+  render();
+}
+
+try { applyTheme(localStorage.getItem('agroeconum-theme') || 'light'); } catch (e) { applyTheme('light'); }
+boot();

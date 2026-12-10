@@ -392,10 +392,10 @@ h1, h2, h3, h4 { font-weight: 600; letter-spacing: -0.03em; line-height: 1.1; te
         </section>
 
         <section class="card w5">
-          <div class="card-head"><h2 class="card-title">Accès ouvert</h2><span class="card-sub">part des dépôts</span></div>
+          <div class="card-head"><h2 class="card-title">Rattachement Inria</h2><span class="card-sub">part des publications</span></div>
           <div class="donut-wrap">
-            <div class="donut" id="chartOA"></div>
-            <div class="legend" id="legendOA"></div>
+            <div class="donut" id="chartInria"></div>
+            <div class="legend" id="legendInria"></div>
           </div>
         </section>
 
@@ -413,7 +413,7 @@ h1, h2, h3, h4 { font-weight: 600; letter-spacing: -0.03em; line-height: 1.1; te
         </section>
 
         <section class="card w4">
-          <div class="card-head"><h2 class="card-title">Pays partenaires</h2><span class="card-sub">affiliation</span></div>
+          <div class="card-head"><h2 class="card-title">Pays partenaires</h2><span class="card-sub">affiliation déclarée</span></div>
           <table class="tbl">
             <thead><tr><th>Pays</th><th class="num">Dépôts</th><th class="num">Part</th></tr></thead>
             <tbody id="chartPays"></tbody>
@@ -443,12 +443,12 @@ h1, h2, h3, h4 { font-weight: 600; letter-spacing: -0.03em; line-height: 1.1; te
         </section>
 
         <section class="callout w12">
-          <h3>Ce que les données ne disent pas</h3>
+          <h3>Ce que ces données ne disent pas</h3>
           <ul>
-            <li>Le champ ville contient parfois des fragments d’adresse ; ils sont recomposés ici, mais la source gagnerait à être corrigée dans <code>prepare_data.ipynb</code>.</li>
-            <li>Des dépôts répètent un titre déjà présent (poster repris en communication) : le comptage porte sur les dépôts, pas sur les œuvres distinctes.</li>
-            <li>Le champ pays ne contient que trois valeurs, un « top 10 pays » ne montrerait rien.</li>
-            <li>L’année la plus récente est en cours de saisie : sa hauteur n’est pas comparable aux précédentes.</li>
+            <li>Une publication peut être rattachée à plusieurs laboratoires, pays ou villes : les parts par pays ou par ville ne s’additionnent pas à 100 %.</li>
+            <li>Les villes sont déduites des adresses des laboratoires ; une adresse étrangère ou incomplète ne donne pas de ville et n’apparaît pas sur la carte.</li>
+            <li>Le fichier ne contient ni titre ni statut d’accès ouvert : impossible de dédoublonner les titres ou de mesurer la part en accès ouvert.</li>
+            <li>2026 et 2027 sont en cours de saisie : leurs hauteurs ne sont pas comparables aux années pleines.</li>
           </ul>
         </section>
 
@@ -523,12 +523,20 @@ const CITY_FIX = {
 };
 
 const DOMAINS = {
-  sdv: 'Sciences du vivant', info: 'Informatique', sde: 'Sciences de l’environnement',
-  shs: 'Sciences humaines et sociales', sdu: 'Sciences de la Terre', math: 'Mathématiques',
-  stat: 'Statistiques', spi: 'Sciences pour l’ingénieur', phys: 'Physique',
-  chim: 'Chimie', scco: 'Sciences cognitives'
+  'Life Sciences [q-bio]': 'Sciences du vivant',
+  'Computer Science [cs]': 'Informatique',
+  'Environmental Sciences': 'Sciences de l’environnement',
+  'Humanities and Social Sciences': 'Sciences humaines et sociales',
+  'Mathematics [math]': 'Mathématiques',
+  'Sciences of the Universe [physics]': 'Sciences de la Terre',
+  'Statistics [stat]': 'Statistiques',
+  'Engineering Sciences [physics]': 'Sciences pour l’ingénieur',
+  'Physics [physics]': 'Physique',
+  'Cognitive science': 'Sciences cognitives',
+  'Chemical Sciences': 'Chimie',
+  'Quantitative Finance [q-fin]': 'Finance quantitative'
 };
-
+const DOMAIN = (d) => DOMAINS[d] || String(d).replace(/\s*\[[^\]]+\]/g, '');
 const DOCTYPES = {
   COMM: 'Communication', POSTER: 'Poster', ART: 'Article', UNDEFINED: 'Non défini', OTHER: 'Autre',
   MEM: 'Mémoire', SOFTWARE: 'Logiciel', LECTURE: 'Cours', VIDEO: 'Vidéo', PRESCONF: 'Présentation',
@@ -546,7 +554,7 @@ const ORGS = {
 };
 
 const RAMP = ['#126c81', '#1f8098', '#2b92a9', '#3e9fb5', '#5fb3c6', '#7fc4d4', '#a0d5e1', '#c2e5ee'];
-const GEO = {"w":560,"h":560,"outline":"M459.4,234.1 454.0,234.6 450.3,242.2 456.7,243.2 434.0,265.0 434.7,273.2 422.3,283.6 420.5,292.2 424.4,294.8 416.6,307.2 428.9,302.3 429.3,294.8 447.6,293.4 447.2,306.8 456.3,318.2 448.1,322.7 447.7,328.5 454.7,333.0 454.7,340.0 461.4,345.3 457.6,355.2 441.0,360.8 445.6,371.0 455.5,375.3 457.5,382.6 453.3,382.7 449.3,390.3 455.0,405.3 467.7,411.4 479.6,408.4 480.7,414.2 472.8,423.8 474.0,428.2 445.4,446.6 439.5,453.7 443.6,454.2 441.8,459.2 425.5,461.7 423.6,466.2 394.2,456.9 393.2,449.5 383.6,451.3 376.7,444.8 376.4,450.9 369.3,450.2 365.5,445.2 345.5,439.9 312.7,463.1 309.7,482.3 315.1,495.5 306.9,493.3 291.8,500.6 281.7,495.4 272.9,499.9 270.0,494.7 262.5,492.7 262.7,486.6 251.9,487.3 248.9,481.5 225.3,474.4 223.8,483.0 210.2,483.8 205.8,480.6 198.8,483.2 188.0,475.0 178.8,478.5 172.0,469.1 157.8,467.1 151.7,464.1 153.1,461.6 146.9,465.2 148.8,454.6 136.4,452.8 134.2,448.6 140.9,446.0 146.7,435.2 153.5,389.4 156.0,383.6 162.8,384.2 156.9,377.7 153.4,385.0 157.3,341.5 163.4,336.0 154.3,329.5 160.6,316.7 158.3,307.5 154.1,305.8 158.8,298.8 152.3,298.9 133.3,288.1 121.3,270.8 127.2,259.6 117.5,254.1 120.3,246.8 106.6,245.6 106.2,241.0 110.8,238.8 108.2,234.7 111.2,234.5 103.5,234.0 105.6,231.1 97.6,235.1 93.0,231.7 99.9,232.0 100.6,226.3 100.6,229.2 97.5,226.5 94.0,230.3 90.8,225.7 92.6,231.3 85.3,229.0 87.0,236.0 82.3,226.6 86.2,222.2 82.7,221.0 82.2,226.5 77.0,224.2 79.9,224.0 76.7,222.9 79.9,218.4 77.5,221.2 75.9,216.5 77.1,221.7 73.5,223.7 70.3,214.6 70.4,220.1 62.6,215.5 58.8,218.6 54.4,212.1 54.4,215.1 50.0,214.7 49.3,208.1 46.9,218.0 39.9,218.2 35.8,205.1 26.6,205.0 42.5,202.3 43.6,198.8 36.7,194.1 33.4,198.0 30.6,191.8 34.1,188.5 34.0,191.7 50.0,193.2 43.4,192.0 46.7,191.0 41.4,190.1 43.9,187.6 36.9,189.3 43.7,182.8 25.4,189.1 26.1,177.4 35.2,177.3 31.3,175.5 36.1,175.8 33.7,172.3 51.5,170.4 53.3,167.3 55.8,174.2 56.4,170.1 59.0,173.9 60.1,167.8 69.1,170.2 71.7,161.1 75.5,163.2 81.9,159.4 82.0,164.1 87.3,158.7 85.5,165.4 89.7,162.1 101.6,180.3 114.9,169.4 114.3,173.2 117.5,171.7 118.7,175.8 124.8,172.2 126.4,180.3 125.5,171.5 128.8,168.6 132.1,168.1 135.0,174.2 150.1,172.6 142.1,166.3 142.2,139.8 133.5,131.4 128.6,111.5 140.5,116.1 153.3,113.2 151.8,121.9 158.0,132.4 164.9,130.1 196.2,135.5 211.8,127.9 201.9,123.6 206.9,112.2 243.0,97.8 255.9,83.8 260.7,85.7 255.5,80.2 256.2,75.4 259.3,75.9 256.1,73.3 257.1,65.5 259.9,67.0 257.1,46.1 292.2,33.5 294.2,47.4 301.1,54.5 305.4,56.4 314.3,50.8 319.3,66.0 331.0,67.7 334.7,78.7 346.1,75.6 352.9,80.5 349.9,88.3 353.7,91.8 350.2,94.9 352.4,98.5 370.6,96.3 375.4,86.4 378.0,88.2 374.1,97.7 377.7,101.1 376.3,107.7 391.6,113.2 398.7,124.3 409.9,120.7 419.7,127.1 427.0,123.4 438.0,128.0 445.1,143.0 451.9,139.7 456.6,145.9 465.4,145.7 470.9,141.9 477.8,149.1 499.3,153.5 485.3,172.0 475.7,200.6 473.3,223.6 476.0,230.2 468.7,238.0 463.6,238.6 459.7,234.2ZM542.3,523.9 535.6,547.9 519.9,538.6 524.4,532.1 515.1,529.7 520.4,522.2 513.2,522.1 518.4,514.6 511.5,509.8 510.8,505.3 516.4,503.8 511.0,498.5 517.6,488.2 532.1,480.9 538.6,483.5 540.6,467.2 544.5,468.2 548.0,503.1 542.2,523.9ZM81.5,243.8 81.0,240.4 84.3,241.6 87.3,245.8 81.4,243.7ZM153.8,322.2 147.9,311.7 154.3,315.0 153.9,322.5ZM386.0,441.8 382.2,439.8 384.0,447.4 390.0,444.9 386.0,441.9Z","cities":[["Amiens",283.1,102.0],["Angers",178.9,235.5],["Antony",283.2,165.8],["Bordeaux",178.3,374.5],["Castanet-Tolosan",254.1,441.7],["Cestas",174.7,379.3],["Champs-sur-Marne",294.2,160.5],["Clermont-Ferrand",312.0,325.8],["Colmar",467.7,202.8],["Gif-sur-Yvette",277.2,168.7],["Grenoble",408.2,356.4],["Illkirch",481.6,178.1],["Jouy-en-Josas",278.4,165.1],["Le Kremlin-Bicêtre",285.5,162.7],["Le Rheu",135.6,201.7],["Lusignan",203.7,291.3],["Mont-Saint-Aignan",238.9,126.1],["Montbonnot-Saint-Martin",410.9,354.9],["Montfavet",376.9,421.5],["Montferrier-sur-Lez",339.8,435.0],["Montoldre",325.8,296.6],["Montpellier",340.8,436.9],["Nancy",424.9,169.2],["Orléans",269.0,212.5],["Palaiseau",281.5,167.8],["Paris",285.2,160.1],["Rennes",138.2,200.8],["Saint-Genès-Champanelle",309.4,329.0],["Sophia Antipolis",456.5,436.6],["Talence",178.1,376.0],["Thiverval-Grignon",269.3,160.5],["Toulouse",252.1,437.2],["Versailles",277.1,163.2],["Villejuif",285.5,163.6],["Villenave d'Ornon",178.8,377.3],["Villeurbanne",377.5,326.3]]};
+const GEO = {"w":560,"h":560,"outline":"M459.4,234.1 454.0,234.6 450.3,242.2 456.7,243.2 434.0,265.0 434.7,273.2 422.3,283.6 420.5,292.2 424.4,294.8 416.6,307.2 428.9,302.3 429.3,294.8 447.6,293.4 447.2,306.8 456.3,318.2 448.1,322.7 447.7,328.5 454.7,333.0 454.7,340.0 461.4,345.3 457.6,355.2 441.0,360.8 445.6,371.0 455.5,375.3 457.5,382.6 453.3,382.7 449.3,390.3 455.0,405.3 467.7,411.4 479.6,408.4 480.7,414.2 472.8,423.8 474.0,428.2 445.4,446.6 439.5,453.7 443.6,454.2 441.8,459.2 425.5,461.7 423.6,466.2 394.2,456.9 393.2,449.5 383.6,451.3 376.7,444.8 376.4,450.9 369.3,450.2 365.5,445.2 345.5,439.9 312.7,463.1 309.7,482.3 315.1,495.5 306.9,493.3 291.8,500.6 281.7,495.4 272.9,499.9 270.0,494.7 262.5,492.7 262.7,486.6 251.9,487.3 248.9,481.5 225.3,474.4 223.8,483.0 210.2,483.8 205.8,480.6 198.8,483.2 188.0,475.0 178.8,478.5 172.0,469.1 157.8,467.1 151.7,464.1 153.1,461.6 146.9,465.2 148.8,454.6 136.4,452.8 134.2,448.6 140.9,446.0 146.7,435.2 153.5,389.4 156.0,383.6 162.8,384.2 156.9,377.7 153.4,385.0 157.3,341.5 163.4,336.0 154.3,329.5 160.6,316.7 158.3,307.5 154.1,305.8 158.8,298.8 152.3,298.9 133.3,288.1 121.3,270.8 127.2,259.6 117.5,254.1 120.3,246.8 106.6,245.6 106.2,241.0 110.8,238.8 108.2,234.7 111.2,234.5 103.5,234.0 105.6,231.1 97.6,235.1 93.0,231.7 99.9,232.0 100.6,226.3 100.6,229.2 97.5,226.5 94.0,230.3 90.8,225.7 92.6,231.3 85.3,229.0 87.0,236.0 82.3,226.6 86.2,222.2 82.7,221.0 82.2,226.5 77.0,224.2 79.9,224.0 76.7,222.9 79.9,218.4 77.5,221.2 75.9,216.5 77.1,221.7 73.5,223.7 70.3,214.6 70.4,220.1 62.6,215.5 58.8,218.6 54.4,212.1 54.4,215.1 50.0,214.7 49.3,208.1 46.9,218.0 39.9,218.2 35.8,205.1 26.6,205.0 42.5,202.3 43.6,198.8 36.7,194.1 33.4,198.0 30.6,191.8 34.1,188.5 34.0,191.7 50.0,193.2 43.4,192.0 46.7,191.0 41.4,190.1 43.9,187.6 36.9,189.3 43.7,182.8 25.4,189.1 26.1,177.4 35.2,177.3 31.3,175.5 36.1,175.8 33.7,172.3 51.5,170.4 53.3,167.3 55.8,174.2 56.4,170.1 59.0,173.9 60.1,167.8 69.1,170.2 71.7,161.1 75.5,163.2 81.9,159.4 82.0,164.1 87.3,158.7 85.5,165.4 89.7,162.1 101.6,180.3 114.9,169.4 114.3,173.2 117.5,171.7 118.7,175.8 124.8,172.2 126.4,180.3 125.5,171.5 128.8,168.6 132.1,168.1 135.0,174.2 150.1,172.6 142.1,166.3 142.2,139.8 133.5,131.4 128.6,111.5 140.5,116.1 153.3,113.2 151.8,121.9 158.0,132.4 164.9,130.1 196.2,135.5 211.8,127.9 201.9,123.6 206.9,112.2 243.0,97.8 255.9,83.8 260.7,85.7 255.5,80.2 256.2,75.4 259.3,75.9 256.1,73.3 257.1,65.5 259.9,67.0 257.1,46.1 292.2,33.5 294.2,47.4 301.1,54.5 305.4,56.4 314.3,50.8 319.3,66.0 331.0,67.7 334.7,78.7 346.1,75.6 352.9,80.5 349.9,88.3 353.7,91.8 350.2,94.9 352.4,98.5 370.6,96.3 375.4,86.4 378.0,88.2 374.1,97.7 377.7,101.1 376.3,107.7 391.6,113.2 398.7,124.3 409.9,120.7 419.7,127.1 427.0,123.4 438.0,128.0 445.1,143.0 451.9,139.7 456.6,145.9 465.4,145.7 470.9,141.9 477.8,149.1 499.3,153.5 485.3,172.0 475.7,200.6 473.3,223.6 476.0,230.2 468.7,238.0 463.6,238.6 459.7,234.2ZM542.3,523.9 535.6,547.9 519.9,538.6 524.4,532.1 515.1,529.7 520.4,522.2 513.2,522.1 518.4,514.6 511.5,509.8 510.8,505.3 516.4,503.8 511.0,498.5 517.6,488.2 532.1,480.9 538.6,483.5 540.6,467.2 544.5,468.2 548.0,503.1 542.2,523.9ZM81.5,243.8 81.0,240.4 84.3,241.6 87.3,245.8 81.4,243.7ZM153.8,322.2 147.9,311.7 154.3,315.0 153.9,322.5ZM386.0,441.8 382.2,439.8 384.0,447.4 390.0,444.9 386.0,441.9Z","cities":[["Amiens",283.0,101.5],["Angers",178.9,236.0],["Antony",283.2,165.9],["Aubière",313.4,327.1],["Auckland",303.8,90.4],["Avignon",376.2,420.5],["Bari",320.8,119.9],["Beauvais",275.6,127.6],["Berlin",463.5,163.2],["Boigneville",286.1,188.9],["Bologna",386.6,196.3],["Bordeaux",178.0,373.8],["Bourran",214.2,400.4],["Brest",35.4,185.0],["Briançon",441.4,371.5],["Bruz",135.7,205.8],["Bry-sur-Marne",291.4,161.1],["Caen",185.9,141.9],["Castanet-Tolosan",254.2,441.8],["Cestas",173.7,379.6],["Champenoux",430.9,166.4],["Champs-sur-Marne",294.0,160.4],["Chemnitz",465.5,220.9],["Clermont-Ferrand",312.7,325.3],["Colmar",467.5,202.7],["Compiègne",303.1,129.5],["Créteil",288.9,164.1],["Dijon",383.0,243.3],["Gif-sur-Yvette",277.3,169.1],["Gradignan",176.9,378.0],["Grenoble",408.1,356.7],["Guyancourt",274.9,164.8],["Halle",386.2,127.0],["Helsinki",138.3,202.4],["Illkirch",481.0,178.4],["Jouy-en-Josas",278.5,164.9],["Kassel",290.3,50.7],["La Tronche",408.9,355.3],["Le Kremlin-Bicêtre",285.3,162.8],["Le Mans",206.4,207.5],["Le Rheu",134.2,201.8],["Lempdes",315.8,326.1],["Limoges",244.0,321.7],["Lyon",375.7,326.8],["Madrid",315.6,343.8],["Marne-la-Vallée",168.6,319.9],["Marseille",396.5,453.4],["Metz",425.3,146.1],["Mont-Saint-Aignan",238.9,126.1],["Montbonnot-Saint-Martin",411.2,354.5],["Montfavet",376.9,421.5],["Montferrier-sur-Lez",340.1,434.1],["Montoldre",325.2,296.6],["Montpellier",340.6,436.9],["Nancy",424.4,169.4],["Nantes",142.7,248.3],["Narbonne",310.6,459.2],["Nouzilly",226.3,232.3],["Orléans",269.1,214.1],["Osmoy",262.0,159.7],["Palaiseau",281.5,167.8],["Paris",285.0,160.0],["Perpignan",305.3,482.4],["Pessac",174.8,377.1],["Ploufragan",97.4,180.3],["Poitiers",212.4,283.2],["Rennes",138.0,201.1],["Roma",288.3,158.6],["Roscoff",54.0,168.1],["Saint-Genes-Champanelle",309.0,328.8],["Saint-Genès-Champanelle",309.0,328.8],["Saint-Ismier",412.2,353.3],["Saint-Étienne",358.8,343.9],["Santiago",304.5,481.3],["Santiago de Compostela",173.3,448.9],["Sesto Fiorentino",287.6,159.7],["Sophia Antipolis",456.5,436.6],["Strasbourg",482.4,175.4],["Surgères",171.8,308.7],["Talence",177.8,376.1],["Thiverval-Grignon",269.9,160.9],["Torino",406.3,363.3],["Toulouse",251.7,437.3],["Tours",224.8,239.9],["Turku",117.2,225.3],["Valbonne",455.3,436.1],["Vandoeuvre-lès-Nancy",424.1,170.9],["Vannes",99.1,225.6],["Versailles",276.8,163.1],["Villejuif",285.5,163.6],["Villenave d'Ornon",179.2,377.7],["Villeneuve d'Ascq",314.2,59.6],["Villeurbanne",377.7,326.2],["Évry-Courcouronnes",288.1,172.8]]};
 
 /* ------------------------------------------------------------------ utils */
 
@@ -599,8 +607,8 @@ function activeCount() {
 function matches(r) {
   if (state.years.size && !state.years.has(String(r.year))) return false;
   if (state.types.size && !state.types.has(r.type)) return false;
-  if (state.labs.size && !state.labs.has(r.lab)) return false;
-  if (state.pays.size && !state.pays.has(r.country)) return false;
+  if (state.labs.size && !r.labs.some((v) => state.labs.has(v))) return false;
+  if (state.pays.size && !r.countries.some((v) => state.pays.has(v))) return false;
   if (state.authors.size && !r.authorList.some((a) => state.authors.has(a))) return false;
   return true;
 }
@@ -610,8 +618,8 @@ function matches(r) {
 function buildFacets() {
   const years = countBy(DATA, (r) => String(r.year));
   const types = countBy(DATA, (r) => r.type);
-  const labs = countBy(DATA, (r) => r.lab);
-  const pays = countBy(DATA, (r) => r.country);
+  const labs = countBy(DATA, (r) => r.labs);
+  const pays = countBy(DATA, (r) => r.countries);
   const authors = countBy(DATA, (r) => r.authorList);
 
   facet($('facetYears'), 'Année', 'years', years.map(([v, n]) => ({ v, n, label: v })), false);
@@ -621,8 +629,7 @@ function buildFacets() {
   facet($('facetAuthors'), 'Auteur', 'authors', authors.map(([v, n]) => ({ v, n, label: v })), true, 24);
 }
 
-const COUNTRY_NAMES = { fr: 'France', cl: 'Chili', it: 'Italie', es: 'Espagne', de: 'Allemagne', be: 'Belgique', ch: 'Suisse', uk: 'Royaume-Uni', gb: 'Royaume-Uni', us: 'États-Unis', ca: 'Canada', br: 'Brésil', pt: 'Portugal', nl: 'Pays-Bas', ma: 'Maroc', tn: 'Tunisie', dz: 'Algérie', sn: 'Sénégal', ci: 'Côte d’Ivoire', cm: 'Cameroun', in: 'Inde', cn: 'Chine', jp: 'Japon', au: 'Australie', gr: 'Grèce', at: 'Autriche', ie: 'Irlande' };
-const COUNTRY = (c) => COUNTRY_NAMES[String(c).toLowerCase()] || String(c || '—').toUpperCase();
+const COUNTRY = (c) => String(c || '—');
 
 function facet(el, name, key, items, searchable, limit) {
   const wrap = document.createElement('div');
@@ -749,36 +756,37 @@ function cloud(el, items) {
 
 function headLine(rows) {
   const n = rows.length, all = DATA.length;
-  if (!n) return 'Aucun dépôt ne correspond aux filtres sélectionnés.';
+  if (!n) return 'Aucune publication ne correspond aux filtres sélectionnés.';
   const years = rows.map((r) => r.year).filter((y) => y);
   const yMin = years.length ? Math.min(...years) : null, yMax = years.length ? Math.max(...years) : null;
   const span = years.length ? (yMin === yMax ? String(yMin) : `${yMin}–${yMax}`) : '—';
-  const oa = rows.filter((r) => r.openAccess).length;
-  const cities = new Set(rows.map((r) => r.city).filter(Boolean)).size;
-  const labs = new Set(rows.map((r) => r.lab).filter(Boolean)).size;
-  const scope = n === all ? `${fmt(n)} dépôts HAL` : `${fmt(n)} dépôts sur ${fmt(all)}`;
-  return `${scope} · ${span} : <b>${pct1((oa / n) * 100)} %</b> en accès ouvert, <b>${fmt(labs)}</b> laboratoires, <b>${fmt(cities)}</b> villes.`;
+  const inria = rows.filter((r) => r.inria).length;
+  const labs = new Set(rows.flatMap((r) => r.labs)).size;
+  const cities = new Set(rows.flatMap((r) => r.cities)).size;
+  const scope = n === all ? `${fmt(n)} publications HAL` : `${fmt(n)} publications sur ${fmt(all)}`;
+  return `${scope} · ${span} : <b>${pct1((inria / n) * 100)} %</b> rattachées à Inria, <b>${fmt(labs)}</b> laboratoires, <b>${fmt(cities)}</b> villes.`;
 }
 
 function render() {
   const rows = DATA.filter(matches);
   const n = rows.length;
 
-  $('countPill').innerHTML = `<b>${fmt(n)}</b>${n === DATA.length ? ' dépôts' : ' / ' + fmt(DATA.length)}`;
+  $('countPill').innerHTML = `<b>${fmt(n)}</b>${n === DATA.length ? ' publications' : ' / ' + fmt(DATA.length)}`;
   $('lede').innerHTML = headLine(rows);
   $('resetBtn').disabled = activeCount() === 0;
   $('resetBtn').textContent = activeCount() ? `Tout effacer (${activeCount()})` : 'Tout effacer';
 
   /* KPIs */
-  const oa = rows.filter((r) => r.openAccess).length;
+  const inria = rows.filter((r) => r.inria).length;
+  const flat = (key) => new Set(rows.flatMap((r) => r[key] || []));
   const kpi = [
-    ['Publications', fmt(n), n === DATA.length ? 'dépôts HAL' : `sur ${fmt(DATA.length)}`],
-    ['Accès ouvert', n ? pct1((oa / n) * 100) + ' <small>%</small>' : '—', `${fmt(oa)} dépôts`, 'accent'],
+    ['Publications', fmt(n), n === DATA.length ? 'publications HAL' : `sur ${fmt(DATA.length)}`],
+    ['Rattachement Inria', n ? pct1((inria / n) * 100) + ' <small>%</small>' : '—', `${fmt(inria)} publications`, 'accent'],
     ['Auteurs', fmt(new Set(rows.flatMap((r) => r.authorList)).size), 'signataires'],
-    ['Laboratoires', fmt(new Set(rows.map((r) => r.lab).filter(Boolean)).size), 'entités'],
-    ['Organismes', fmt(new Set(rows.map((r) => r.org).filter(Boolean)).size), 'institutions'],
-    ['Villes', fmt(new Set(rows.map((r) => r.city).filter(Boolean)).size), 'sites'],
-    ['Pays', fmt(new Set(rows.map((r) => r.country).filter(Boolean)).size), 'partenaires'],
+    ['Laboratoires', fmt(flat('labs').size), 'entités'],
+    ['Organismes', fmt(flat('orgs').size), 'institutions'],
+    ['Villes', fmt(flat('cities').size), 'sites'],
+    ['Pays', fmt(flat('countries').size), 'partenaires'],
     ['Types', fmt(new Set(rows.map((r) => r.type).filter(Boolean)).size), 'de documents']
   ];
   $('kpis').innerHTML = kpi.map(([l, v, s, c]) => `
@@ -791,15 +799,14 @@ function render() {
   const partial = lastYear && Number(lastYear) === maxYear;
   columns($('chartYears'), years.map(([y, v]) => ({ label: y, v, partial: y === lastYear && partial })));
   $('yearsNote').textContent = years.length >= 2 && partial
-    ? `${lastYear} est une année en cours : ${fmt(years[years.length - 1][1])} dépôts saisis, contre ${fmt(years[years.length - 2][1])} en ${years[years.length - 2][0]}.`
+    ? `${lastYear} n’est pas une année pleine : ${fmt(years[years.length - 1][1])} publications à ce jour, contre ${fmt(years[years.length - 2][1])} en ${years[years.length - 2][0]}.`
     : (years.length === 1 ? `${lastYear} : ${fmt(years[0][1])} dépôt${years[0][1] > 1 ? 's' : ''} avec ces filtres.` : '');
 
-  /* accès ouvert */
-  const closed = n - oa;
-  donut($('chartOA'), $('legendOA'), [
-    { label: 'Accès ouvert', v: oa, color: 'var(--accent)' },
-    { label: 'Accès restreint', v: closed, color: 'var(--line-2)' }
-  ], n ? Math.round((oa / n) * 100) + ' %' : '—', 'accès ouvert');
+  /* rattachement Inria */
+  donut($('chartInria'), $('legendInria'), [
+    { label: 'Inria', v: inria, color: 'var(--accent)' },
+    { label: 'Hors Inria', v: n - inria, color: 'var(--line-2)' }
+  ], n ? Math.round((inria / n) * 100) + ' %' : '—', 'rattachées à Inria');
 
   /* types */
   const types = countBy(rows, (r) => r.type);
@@ -809,29 +816,29 @@ function render() {
   donut($('chartTypes'), $('legendTypes'), topT, fmt(types.length), 'types');
 
   /* domaines */
-  const doms = countBy(rows, (r) => r.domains).slice(0, 8).map(([d, v]) => ({ label: DOMAINS[d] || d, v }));
+  const doms = countBy(rows, (r) => r.domains).slice(0, 8).map(([d, v]) => ({ label: DOMAIN(d), v }));
   hbars($('chartDomains'), doms);
 
   /* pays */
-  const pays = countBy(rows, (r) => r.country);
-  const eu = new Set(['fr', 'it', 'es', 'de', 'be', 'nl', 'pt', 'gr', 'at', 'ie', 'fi', 'se', 'dk', 'pl', 'cz', 'ro', 'hu', 'bg', 'hr', 'si', 'sk', 'ee', 'lv', 'lt', 'lu', 'mt', 'cy']);
-  const nEu = rows.filter((r) => eu.has(String(r.country).toLowerCase())).length;
+  const pays = countBy(rows, (r) => r.countries).slice(0, 10);
+  const EU = new Set(['France', 'Italy', 'Spain', 'Germany', 'Belgium', 'Netherlands', 'Czechia', 'Denmark', 'Finland', 'Poland', 'Portugal', 'Sweden', 'Austria', 'Ireland', 'Greece', 'Luxembourg', 'Slovenia', 'Slovakia', 'Romania', 'Hungary', 'Bulgaria', 'Croatia', 'Estonia', 'Latvia', 'Lithuania', 'Malta', 'Cyprus']);
+  const foreign = rows.filter((r) => r.countries.some((c) => c !== 'France')).length;
   $('chartPays').innerHTML = pays.map(([c, v]) => `
     <tr><td class="nm">${esc(COUNTRY(c))}</td><td class="num">${fmt(v)}</td><td class="num">${Math.round((v / (n || 1)) * 100)} %</td></tr>`).join('')
     || '<tr><td class="nm" colspan="3">Aucune donnée</td></tr>';
-  $('stackPays').innerHTML = `<i style="width:${(nEu / (n || 1)) * 100}%;background:var(--accent)"></i><i style="width:${((n - nEu) / (n || 1)) * 100}%;background:var(--line-2)"></i>`;
-  $('paysNote').textContent = `${Math.round((nEu / (n || 1)) * 100)} % des dépôts sont rattachés à un pays de l’Union européenne.`;
+  $('stackPays').innerHTML = `<i style="width:${((n - foreign) / (n || 1)) * 100}%;background:var(--accent)"></i><i style="width:${(foreign / (n || 1)) * 100}%;background:var(--line-2)"></i>`;
+  $('paysNote').textContent = `${Math.round((foreign / (n || 1)) * 100)} % des publications associent au moins un partenaire étranger. Une publication peut avoir plusieurs pays : les parts ne s’additionnent pas à 100 %.`;
 
   /* villes */
-  const cities = countBy(rows, (r) => r.city).slice(0, 10).map(([c, v]) => ({ label: c, v }));
+  const cities = countBy(rows, (r) => r.cities).slice(0, 10).map(([c, v]) => ({ label: c, v }));
   hbars($('chartCities'), cities);
 
   /* labos */
-  const labs = countBy(rows, (r) => r.lab).slice(0, 10).map(([l, v]) => ({ label: l, v }));
+  const labs = countBy(rows, (r) => r.labs).slice(0, 10).map(([l, v]) => ({ label: l, v }));
   hbars($('chartLabs'), labs);
 
   /* organismes */
-  const orgs = countBy(rows, (r) => r.org).slice(0, 8).map(([o, v]) => ({ label: shortOrg(o), v }));
+  const orgs = countBy(rows, (r) => r.orgs).slice(0, 8).map(([o, v]) => ({ label: shortOrg(o), v }));
   hbars($('chartOrgs'), orgs);
 
   /* mots-clés */
@@ -843,7 +850,7 @@ function render() {
   buildNet($('netWrap'), rows);
 
   $('footGeo').innerHTML = $('foot').innerHTML;
-  $('foot').innerHTML = `Source : HAL, collection ${esc(CFG.collection || 'Agroeconum')}, ${fmt(DATA.length)} dépôts extraits le ${dateFr()}. Villes recomposées depuis les adresses des laboratoires.`;
+  $('foot').innerHTML = `Source : export AureHAL, collection ${esc(CFG.collection || 'AgroEconum')}, ${fmt(DATA.length)} publications extraites le ${dateFr()}. Villes déduites des adresses des laboratoires.`;
 }
 
 function dateFr() {
@@ -854,7 +861,7 @@ function dateFr() {
 /* ------------------------------------------------------------------ map */
 
 function buildMap(el, rows) {
-  const counts = new Map(countBy(rows, (r) => r.city));
+  const counts = new Map(countBy(rows, (r) => r.cities));
   const known = GEO.cities.filter(([name]) => counts.has(name));
   const max = Math.max(1, ...known.map(([name]) => counts.get(name)));
   const r = (v) => 3.2 + Math.sqrt(v / max) * 15;
@@ -1022,19 +1029,20 @@ function bind() {
 /* ------------------------------------------------------------------ boot */
 
 function normalize(raw) {
-  const authors = (raw.authors || []).filter(Boolean).map((a) => String(a).trim()).filter(Boolean);
+  const arr = (v) => (Array.isArray(v) ? v.map((x) => String(x).trim()).filter(Boolean) : []);
   return {
-    ...raw,
+    halId: raw.halId || '',
     year: raw.year == null ? '' : String(raw.year),
     type: raw.docType || 'UNDEFINED',
-    lab: raw.lab || '',
-    city: fixCity(raw.city),
-    country: raw.country ? String(raw.country).toLowerCase() : '',
-    org: raw.institution || '',
-    domains: uniq((raw.domains || []).map((d) => String(d).split('.')[1] || String(d))).filter(Boolean),
-    keywords: (raw.keywords || []).filter(Boolean).map((k) => String(k).trim()),
-    authorList: authors,
-    openAccess: !!raw.openAccess
+    authorList: arr(raw.authors),
+    labs: arr(raw.labs),
+    orgs: arr(raw.orgs),
+    cities: arr(raw.cities).map(fixCity).filter(Boolean),
+    countries: arr(raw.countries),
+    domains: arr(raw.domains),
+    keywords: arr(raw.keywords),
+    inria: !!raw.inria,
+    centre: raw.centre || ''
   };
 }
 

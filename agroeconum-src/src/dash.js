@@ -37,12 +37,20 @@ const CITY_FIX = {
 };
 
 const DOMAINS = {
-  sdv: 'Sciences du vivant', info: 'Informatique', sde: 'Sciences de l’environnement',
-  shs: 'Sciences humaines et sociales', sdu: 'Sciences de la Terre', math: 'Mathématiques',
-  stat: 'Statistiques', spi: 'Sciences pour l’ingénieur', phys: 'Physique',
-  chim: 'Chimie', scco: 'Sciences cognitives'
+  'Life Sciences [q-bio]': 'Sciences du vivant',
+  'Computer Science [cs]': 'Informatique',
+  'Environmental Sciences': 'Sciences de l’environnement',
+  'Humanities and Social Sciences': 'Sciences humaines et sociales',
+  'Mathematics [math]': 'Mathématiques',
+  'Sciences of the Universe [physics]': 'Sciences de la Terre',
+  'Statistics [stat]': 'Statistiques',
+  'Engineering Sciences [physics]': 'Sciences pour l’ingénieur',
+  'Physics [physics]': 'Physique',
+  'Cognitive science': 'Sciences cognitives',
+  'Chemical Sciences': 'Chimie',
+  'Quantitative Finance [q-fin]': 'Finance quantitative'
 };
-
+const DOMAIN = (d) => DOMAINS[d] || String(d).replace(/\s*\[[^\]]+\]/g, '');
 const DOCTYPES = {
   COMM: 'Communication', POSTER: 'Poster', ART: 'Article', UNDEFINED: 'Non défini', OTHER: 'Autre',
   MEM: 'Mémoire', SOFTWARE: 'Logiciel', LECTURE: 'Cours', VIDEO: 'Vidéo', PRESCONF: 'Présentation',
@@ -113,8 +121,8 @@ function activeCount() {
 function matches(r) {
   if (state.years.size && !state.years.has(String(r.year))) return false;
   if (state.types.size && !state.types.has(r.type)) return false;
-  if (state.labs.size && !state.labs.has(r.lab)) return false;
-  if (state.pays.size && !state.pays.has(r.country)) return false;
+  if (state.labs.size && !r.labs.some((v) => state.labs.has(v))) return false;
+  if (state.pays.size && !r.countries.some((v) => state.pays.has(v))) return false;
   if (state.authors.size && !r.authorList.some((a) => state.authors.has(a))) return false;
   return true;
 }
@@ -124,8 +132,8 @@ function matches(r) {
 function buildFacets() {
   const years = countBy(DATA, (r) => String(r.year));
   const types = countBy(DATA, (r) => r.type);
-  const labs = countBy(DATA, (r) => r.lab);
-  const pays = countBy(DATA, (r) => r.country);
+  const labs = countBy(DATA, (r) => r.labs);
+  const pays = countBy(DATA, (r) => r.countries);
   const authors = countBy(DATA, (r) => r.authorList);
 
   facet($('facetYears'), 'Année', 'years', years.map(([v, n]) => ({ v, n, label: v })), false);
@@ -135,8 +143,7 @@ function buildFacets() {
   facet($('facetAuthors'), 'Auteur', 'authors', authors.map(([v, n]) => ({ v, n, label: v })), true, 24);
 }
 
-const COUNTRY_NAMES = { fr: 'France', cl: 'Chili', it: 'Italie', es: 'Espagne', de: 'Allemagne', be: 'Belgique', ch: 'Suisse', uk: 'Royaume-Uni', gb: 'Royaume-Uni', us: 'États-Unis', ca: 'Canada', br: 'Brésil', pt: 'Portugal', nl: 'Pays-Bas', ma: 'Maroc', tn: 'Tunisie', dz: 'Algérie', sn: 'Sénégal', ci: 'Côte d’Ivoire', cm: 'Cameroun', in: 'Inde', cn: 'Chine', jp: 'Japon', au: 'Australie', gr: 'Grèce', at: 'Autriche', ie: 'Irlande' };
-const COUNTRY = (c) => COUNTRY_NAMES[String(c).toLowerCase()] || String(c || '—').toUpperCase();
+const COUNTRY = (c) => String(c || '—');
 
 function facet(el, name, key, items, searchable, limit) {
   const wrap = document.createElement('div');
@@ -263,36 +270,37 @@ function cloud(el, items) {
 
 function headLine(rows) {
   const n = rows.length, all = DATA.length;
-  if (!n) return 'Aucun dépôt ne correspond aux filtres sélectionnés.';
+  if (!n) return 'Aucune publication ne correspond aux filtres sélectionnés.';
   const years = rows.map((r) => r.year).filter((y) => y);
   const yMin = years.length ? Math.min(...years) : null, yMax = years.length ? Math.max(...years) : null;
   const span = years.length ? (yMin === yMax ? String(yMin) : `${yMin}–${yMax}`) : '—';
-  const oa = rows.filter((r) => r.openAccess).length;
-  const cities = new Set(rows.map((r) => r.city).filter(Boolean)).size;
-  const labs = new Set(rows.map((r) => r.lab).filter(Boolean)).size;
-  const scope = n === all ? `${fmt(n)} dépôts HAL` : `${fmt(n)} dépôts sur ${fmt(all)}`;
-  return `${scope} · ${span} : <b>${pct1((oa / n) * 100)} %</b> en accès ouvert, <b>${fmt(labs)}</b> laboratoires, <b>${fmt(cities)}</b> villes.`;
+  const inria = rows.filter((r) => r.inria).length;
+  const labs = new Set(rows.flatMap((r) => r.labs)).size;
+  const cities = new Set(rows.flatMap((r) => r.cities)).size;
+  const scope = n === all ? `${fmt(n)} publications HAL` : `${fmt(n)} publications sur ${fmt(all)}`;
+  return `${scope} · ${span} : <b>${pct1((inria / n) * 100)} %</b> rattachées à Inria, <b>${fmt(labs)}</b> laboratoires, <b>${fmt(cities)}</b> villes.`;
 }
 
 function render() {
   const rows = DATA.filter(matches);
   const n = rows.length;
 
-  $('countPill').innerHTML = `<b>${fmt(n)}</b>${n === DATA.length ? ' dépôts' : ' / ' + fmt(DATA.length)}`;
+  $('countPill').innerHTML = `<b>${fmt(n)}</b>${n === DATA.length ? ' publications' : ' / ' + fmt(DATA.length)}`;
   $('lede').innerHTML = headLine(rows);
   $('resetBtn').disabled = activeCount() === 0;
   $('resetBtn').textContent = activeCount() ? `Tout effacer (${activeCount()})` : 'Tout effacer';
 
   /* KPIs */
-  const oa = rows.filter((r) => r.openAccess).length;
+  const inria = rows.filter((r) => r.inria).length;
+  const flat = (key) => new Set(rows.flatMap((r) => r[key] || []));
   const kpi = [
-    ['Publications', fmt(n), n === DATA.length ? 'dépôts HAL' : `sur ${fmt(DATA.length)}`],
-    ['Accès ouvert', n ? pct1((oa / n) * 100) + ' <small>%</small>' : '—', `${fmt(oa)} dépôts`, 'accent'],
+    ['Publications', fmt(n), n === DATA.length ? 'publications HAL' : `sur ${fmt(DATA.length)}`],
+    ['Rattachement Inria', n ? pct1((inria / n) * 100) + ' <small>%</small>' : '—', `${fmt(inria)} publications`, 'accent'],
     ['Auteurs', fmt(new Set(rows.flatMap((r) => r.authorList)).size), 'signataires'],
-    ['Laboratoires', fmt(new Set(rows.map((r) => r.lab).filter(Boolean)).size), 'entités'],
-    ['Organismes', fmt(new Set(rows.map((r) => r.org).filter(Boolean)).size), 'institutions'],
-    ['Villes', fmt(new Set(rows.map((r) => r.city).filter(Boolean)).size), 'sites'],
-    ['Pays', fmt(new Set(rows.map((r) => r.country).filter(Boolean)).size), 'partenaires'],
+    ['Laboratoires', fmt(flat('labs').size), 'entités'],
+    ['Organismes', fmt(flat('orgs').size), 'institutions'],
+    ['Villes', fmt(flat('cities').size), 'sites'],
+    ['Pays', fmt(flat('countries').size), 'partenaires'],
     ['Types', fmt(new Set(rows.map((r) => r.type).filter(Boolean)).size), 'de documents']
   ];
   $('kpis').innerHTML = kpi.map(([l, v, s, c]) => `
@@ -305,15 +313,14 @@ function render() {
   const partial = lastYear && Number(lastYear) === maxYear;
   columns($('chartYears'), years.map(([y, v]) => ({ label: y, v, partial: y === lastYear && partial })));
   $('yearsNote').textContent = years.length >= 2 && partial
-    ? `${lastYear} est une année en cours : ${fmt(years[years.length - 1][1])} dépôts saisis, contre ${fmt(years[years.length - 2][1])} en ${years[years.length - 2][0]}.`
+    ? `${lastYear} n’est pas une année pleine : ${fmt(years[years.length - 1][1])} publications à ce jour, contre ${fmt(years[years.length - 2][1])} en ${years[years.length - 2][0]}.`
     : (years.length === 1 ? `${lastYear} : ${fmt(years[0][1])} dépôt${years[0][1] > 1 ? 's' : ''} avec ces filtres.` : '');
 
-  /* accès ouvert */
-  const closed = n - oa;
-  donut($('chartOA'), $('legendOA'), [
-    { label: 'Accès ouvert', v: oa, color: 'var(--accent)' },
-    { label: 'Accès restreint', v: closed, color: 'var(--line-2)' }
-  ], n ? Math.round((oa / n) * 100) + ' %' : '—', 'accès ouvert');
+  /* rattachement Inria */
+  donut($('chartInria'), $('legendInria'), [
+    { label: 'Inria', v: inria, color: 'var(--accent)' },
+    { label: 'Hors Inria', v: n - inria, color: 'var(--line-2)' }
+  ], n ? Math.round((inria / n) * 100) + ' %' : '—', 'rattachées à Inria');
 
   /* types */
   const types = countBy(rows, (r) => r.type);
@@ -323,29 +330,29 @@ function render() {
   donut($('chartTypes'), $('legendTypes'), topT, fmt(types.length), 'types');
 
   /* domaines */
-  const doms = countBy(rows, (r) => r.domains).slice(0, 8).map(([d, v]) => ({ label: DOMAINS[d] || d, v }));
+  const doms = countBy(rows, (r) => r.domains).slice(0, 8).map(([d, v]) => ({ label: DOMAIN(d), v }));
   hbars($('chartDomains'), doms);
 
   /* pays */
-  const pays = countBy(rows, (r) => r.country);
-  const eu = new Set(['fr', 'it', 'es', 'de', 'be', 'nl', 'pt', 'gr', 'at', 'ie', 'fi', 'se', 'dk', 'pl', 'cz', 'ro', 'hu', 'bg', 'hr', 'si', 'sk', 'ee', 'lv', 'lt', 'lu', 'mt', 'cy']);
-  const nEu = rows.filter((r) => eu.has(String(r.country).toLowerCase())).length;
+  const pays = countBy(rows, (r) => r.countries).slice(0, 10);
+  const EU = new Set(['France', 'Italy', 'Spain', 'Germany', 'Belgium', 'Netherlands', 'Czechia', 'Denmark', 'Finland', 'Poland', 'Portugal', 'Sweden', 'Austria', 'Ireland', 'Greece', 'Luxembourg', 'Slovenia', 'Slovakia', 'Romania', 'Hungary', 'Bulgaria', 'Croatia', 'Estonia', 'Latvia', 'Lithuania', 'Malta', 'Cyprus']);
+  const foreign = rows.filter((r) => r.countries.some((c) => c !== 'France')).length;
   $('chartPays').innerHTML = pays.map(([c, v]) => `
     <tr><td class="nm">${esc(COUNTRY(c))}</td><td class="num">${fmt(v)}</td><td class="num">${Math.round((v / (n || 1)) * 100)} %</td></tr>`).join('')
     || '<tr><td class="nm" colspan="3">Aucune donnée</td></tr>';
-  $('stackPays').innerHTML = `<i style="width:${(nEu / (n || 1)) * 100}%;background:var(--accent)"></i><i style="width:${((n - nEu) / (n || 1)) * 100}%;background:var(--line-2)"></i>`;
-  $('paysNote').textContent = `${Math.round((nEu / (n || 1)) * 100)} % des dépôts sont rattachés à un pays de l’Union européenne.`;
+  $('stackPays').innerHTML = `<i style="width:${((n - foreign) / (n || 1)) * 100}%;background:var(--accent)"></i><i style="width:${(foreign / (n || 1)) * 100}%;background:var(--line-2)"></i>`;
+  $('paysNote').textContent = `${Math.round((foreign / (n || 1)) * 100)} % des publications associent au moins un partenaire étranger. Une publication peut avoir plusieurs pays : les parts ne s’additionnent pas à 100 %.`;
 
   /* villes */
-  const cities = countBy(rows, (r) => r.city).slice(0, 10).map(([c, v]) => ({ label: c, v }));
+  const cities = countBy(rows, (r) => r.cities).slice(0, 10).map(([c, v]) => ({ label: c, v }));
   hbars($('chartCities'), cities);
 
   /* labos */
-  const labs = countBy(rows, (r) => r.lab).slice(0, 10).map(([l, v]) => ({ label: l, v }));
+  const labs = countBy(rows, (r) => r.labs).slice(0, 10).map(([l, v]) => ({ label: l, v }));
   hbars($('chartLabs'), labs);
 
   /* organismes */
-  const orgs = countBy(rows, (r) => r.org).slice(0, 8).map(([o, v]) => ({ label: shortOrg(o), v }));
+  const orgs = countBy(rows, (r) => r.orgs).slice(0, 8).map(([o, v]) => ({ label: shortOrg(o), v }));
   hbars($('chartOrgs'), orgs);
 
   /* mots-clés */
@@ -357,7 +364,7 @@ function render() {
   buildNet($('netWrap'), rows);
 
   $('footGeo').innerHTML = $('foot').innerHTML;
-  $('foot').innerHTML = `Source : HAL, collection ${esc(CFG.collection || 'Agroeconum')}, ${fmt(DATA.length)} dépôts extraits le ${dateFr()}. Villes recomposées depuis les adresses des laboratoires.`;
+  $('foot').innerHTML = `Source : export AureHAL, collection ${esc(CFG.collection || 'AgroEconum')}, ${fmt(DATA.length)} publications extraites le ${dateFr()}. Villes déduites des adresses des laboratoires.`;
 }
 
 function dateFr() {
@@ -368,7 +375,7 @@ function dateFr() {
 /* ------------------------------------------------------------------ map */
 
 function buildMap(el, rows) {
-  const counts = new Map(countBy(rows, (r) => r.city));
+  const counts = new Map(countBy(rows, (r) => r.cities));
   const known = GEO.cities.filter(([name]) => counts.has(name));
   const max = Math.max(1, ...known.map(([name]) => counts.get(name)));
   const r = (v) => 3.2 + Math.sqrt(v / max) * 15;
@@ -536,19 +543,20 @@ function bind() {
 /* ------------------------------------------------------------------ boot */
 
 function normalize(raw) {
-  const authors = (raw.authors || []).filter(Boolean).map((a) => String(a).trim()).filter(Boolean);
+  const arr = (v) => (Array.isArray(v) ? v.map((x) => String(x).trim()).filter(Boolean) : []);
   return {
-    ...raw,
+    halId: raw.halId || '',
     year: raw.year == null ? '' : String(raw.year),
     type: raw.docType || 'UNDEFINED',
-    lab: raw.lab || '',
-    city: fixCity(raw.city),
-    country: raw.country ? String(raw.country).toLowerCase() : '',
-    org: raw.institution || '',
-    domains: uniq((raw.domains || []).map((d) => String(d).split('.')[1] || String(d))).filter(Boolean),
-    keywords: (raw.keywords || []).filter(Boolean).map((k) => String(k).trim()),
-    authorList: authors,
-    openAccess: !!raw.openAccess
+    authorList: arr(raw.authors),
+    labs: arr(raw.labs),
+    orgs: arr(raw.orgs),
+    cities: arr(raw.cities).map(fixCity).filter(Boolean),
+    countries: arr(raw.countries),
+    domains: arr(raw.domains),
+    keywords: arr(raw.keywords),
+    inria: !!raw.inria,
+    centre: raw.centre || ''
   };
 }
 

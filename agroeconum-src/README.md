@@ -6,115 +6,111 @@ octet, à la page livrée.
 
 ## Où déposer ces fichiers dans le dépôt
 
-Un seul fichier remplace quelque chose dans l'arborescence publiée :
+Deux fichiers de l'arborescence publiée sont concernés :
 
 | Fichier | Destination |
 | --- | --- |
 | `index.html` (la version construite) | `docs/agroeconum/index.html` — écrase l'ancien |
+| `data/publications.json` | `docs/agroeconum/data/publications.json` — écrase l'ancien |
 | tout le reste de ce dossier | `agroeconum-src/` à la racine du dépôt, **hors de `docs/`** |
 
 `docs/` est le seul dossier publié par GitHub Pages : `agroeconum-src/` reste donc privé
-de publication tout en étant versionné avec le reste du dépôt. Si tu préfères ne rien
-ajouter au dépôt, garde simplement ce dossier en local, hors de GitHub.
+de publication tout en étant versionné avec le reste du dépôt.
 
-Ne pas toucher : `docs/agroeconum/banner.jpg`, `docs/agroeconum/data/publications.json`,
-`docs/agroeconum/404.html` et `docs/index.html`. La page lit les deux premiers tels quels.
+Ne pas toucher : `docs/agroeconum/banner.jpg`, `docs/agroeconum/404.html` et
+`docs/index.html`. La page lit la bannière et le JSON en relatif.
 
-`docs/agroeconum/assets/` (le bundle React compilé : `inria-agroeconum-app.js`,
-`inria-index.css`, `inria-index.es.js`, `inria-html2canvas.esm.js`,
-`inria-jspdf.es.min.js`, `inria-purify.es.js`) n'est plus chargé par la nouvelle page.
-Il peut rester sans effet, ou être supprimé : il n'appartient qu'à `agroeconum`, les deux
-autres collections ont le leur.
+`docs/agroeconum/assets/` (le bundle React compilé) n'est plus chargé par la nouvelle page.
+Il peut rester sans effet, ou être supprimé.
+
+## D'où viennent les données
+
+`data/publications.json` n'est plus un export direct : il est produit à partir du fichier
+Excel AureHAL (`publicationsAgroeconum_2022_2027.xlsx`) par le convertisseur
+`tools/xlsx_to_json.py`.
+
+```
+publications.xlsx  ──►  tools/xlsx_to_json.py  ──►  data/publications.json  ──►  index.html
+```
+
+L'Excel contient une ligne par (publication, auteur, entité) ; le convertisseur regroupe
+par `halID` et produit une ligne par publication :
+
+```json
+{
+  "halId": "hal-04337044", "year": "2022", "docType": "COMM",
+  "authors": ["Gondret, Florence", "..."],
+  "labs": ["PEGASE", "MoSAR"],          // entités de type laboratory
+  "orgs": ["INRAE", "Université de Bordeaux"],
+  "cities": ["Rennes", "Palaiseau"],    // déduites du code postal des adresses
+  "countries": ["France", "Italy"],     // Nom_Pays
+  "domains": ["Life Sciences [q-bio]"], // racine du domaine HAL
+  "keywords": ["agroecology", "..."],
+  "inria": true, "centre": "Inria Univ. Bordeaux"
+}
+```
+
+Régénérer après une nouvelle extraction :
+
+```
+python3 tools/xlsx_to_json.py publications.xlsx data/publications.json
+```
+
+Les villes absentes de `src/geo.json` n'apparaissent pas sur la carte et sont listées sous
+la carte. Pour en ajouter, compléter `cities` dans `src/geo.json` (nom, x, y dans le
+repère 560 × 560 de la carte).
 
 ## Construire
 
 ```
-python3 build.py                              # écrit ./index.html
+python3 build.py                                # écrit ./index.html
 python3 build.py ../docs/agroeconum/index.html  # écrit directement au bon endroit
 ```
 
-## Arborescence
-
-```
-agroeconum-src/
-├── build.py              assemble index.html (aucune dépendance)
-├── src/
-│   ├── index.html        squelette de la page, avec __CSS__ et __JS__ à remplacer
-│   ├── dash.css          327 lignes : variables, mise en page, cartes, graphiques
-│   ├── dash.js           599 lignes : données, filtres, calculs, rendu SVG
-│   └── geo.json          contour de la France + coordonnées des 36 villes
-├── data/publications.json   les 268 dépôts (inchangé, produit par prepare_data.ipynb)
-└── banner.jpg
-```
-
-Aucun build de données : la page lit `data/publications.json` à l'ouverture, il suffit de
-régénérer ce fichier pour que tous les chiffres suivent.
-
 ## Où modifier quoi
 
-**Couleurs** — `src/dash.css`, lignes 5 à 68.
-`--brand: #3e9fb5` et `--brand-dark: #96d3ed` portent la charte ; `--ramp-1` à `--ramp-8`
-sont la gamme utilisée par les camemberts, le nuage de mots et la carte. Les blocs
-`[data-theme="light"]` et `[data-theme="dark"]` définissent les neutres et les contrastes.
+`src/dash.js` (607 lignes) :
 
-**Titres et libellés de collection** — `src/dash.js` ligne 5 (`COLLECTIONS`), plus le
-`<h1 id="title">` et l'`<span id="eyebrow">` du squelette. La phrase de synthèse se calcule
-dans `headLine()` (ligne 266) : elle suit les filtres.
+| Zone | Ligne | Rôle |
+| --- | --- | --- |
+| `COLLECTIONS` | 5 | titre, surtitre, couleurs par collection |
+| `CITY_FIX` | 25 | correction des noms de villes |
+| `DOMAINS` / `DOMAIN()` | 39-53 | domaines HAL anglais → libellés français |
+| `DOCTYPES` | 54 | codes HAL → libellés |
+| `ORGS` / `shortOrg()` | 61 | abréviation des noms d'organismes |
+| `RAMP` | 70 | gamme de teintes des graphiques |
+| `GEO` | 71 | contour de la France et coordonnées des villes (`__GEO__`) |
+| `state`, `matches()` | 112-131 | filtres actifs et application aux publications |
+| `buildFacets()` | 132 | construction des cinq filtres |
+| `hbars`, `columns`, `donut`, `cloud` | 211-269 | les quatre briques de graphique |
+| `headLine()` | 271 | phrase de synthèse sous le titre |
+| `render()` | 284 | tous les indicateurs et graphiques |
+| `buildMap()` / `buildNet()` | 377 / 410 | carte et réseau |
+| `applyTheme()` | 513 | bascule clair/sombre (`agroeconum-theme`) |
+| `normalize()` | 545 | lecture d'un enregistrement JSON |
+| `boot()` | 563 | chargement et démarrage |
 
-**Filtres** — l'état est ligne 104, les listes sont construites dans `buildFacets()`
-(ligne 124) ; chaque facette est déclarée par un appel `facet(...)` avec sa clé, ses valeurs
-et l'option de recherche. `matches()` (ligne 113) applique le ET entre facettes et le OU
-à l'intérieur d'une facette.
+`src/dash.css` (327 lignes) : jetons de couleur et de typographie lignes 5 à 68
+(`--brand`, `--brand-dark`, `--ramp-1` à `--ramp-8`, thèmes clair et sombre), puis mise en
+page (barre supérieure, filtres, cartes, graphiques).
 
-**Normalisation des données** — `CITY_FIX` (25) recolle les fragments d'adresse,
-`DOMAINS` (39) ramène `1.sdv.sa` à sa racine `sdv`, `DOCTYPES` (46) traduit les codes HAL,
-`ORGS` (53) abrège les grands organismes, `COUNTRY_NAMES` (ligne 138) traduit les pays.
-
-**Graphiques** — quatre briques réutilisables dans `dash.js` : `hbars()` (204) barres
-horizontales, `columns()` (216) colonnes annuelles, `donut()` (228) anneau + légende,
-`cloud()` (251) nuage de mots. Tout est assemblé dans `render()` (277), qui recalcule
-l'ensemble à chaque changement de filtre.
-
-**Carte** — `buildMap()` (370) place `geo.json` sur un fond dessiné à la main : `outline`
-est le tracé de la France, `cities` la liste `[nom, x, y]` dans un repère 560 × 560. Pour
-ajouter une ville, ajouter une ligne dans `geo.json` et sa correspondance dans `CITY_FIX`.
-
-**Réseau** — `buildNet()` (403) construit les co-signatures des auteurs filtrés, garde les
-38 premiers et dispose les nœuds par simulation de forces.
-
-**Thème** — `applyTheme()` (506) pose `data-theme` sur `<html>` et retient le choix dans
-`localStorage['agroeconum-theme']`. Le clair est le défaut ; sans choix enregistré, la page
-ignore la préférence système.
-
-**Vues** — `showView()` (497) bascule entre `Vue d'ensemble` et `Carte & réseau` ;
-l'ancre `#carte` ouvre directement la seconde.
+`src/index.html` : le squelette, avec `<style>__CSS__</style>` et `<script>__JS__</script>`.
 
 ## Ajouter un graphique
 
-1. Dans `src/index.html`, dupliquer une `<section class="card w6">` avec un titre et un
-   conteneur vide, par exemple `<div class="hbars" id="chartPays2"></div>`.
-2. Dans `dash.js`, écrire la fonction de rendu :
+1. dans `src/index.html`, ajouter une `<section class="card w6">` avec un titre et un
+   conteneur `<div class="hbars" id="chartX"></div>` ;
+2. dans `src/dash.js`, écrire `function renderX(rows) { hbars($('chartX'), …); }` ;
+3. appeler `renderX(rows)` dans `render()`.
 
-   ```js
-   function renderPays2(rows) {
-     const items = countBy(rows, (r) => COUNTRY(r.country))
-       .sort((a, b) => b[1] - a[1])
-       .map(([label, v]) => ({ label, v }));
-     hbars($('chartPays2'), items, {});
-   }
-   ```
+Les briques disponibles : `hbars(el, [{label, v}])`, `columns(el, [{label, v, partial}])`,
+`donut(el, legendEl, [{label, v, color}], centre, légende)`, `cloud(el, [{label, v}])`.
 
-3. L'appeler à la fin de `render()` : `renderPays2(rows);`.
+## Conventions
 
-## Conventions utiles
-
-`rows` est le tableau filtré d'objets normalisés : `year`, `type`, `lab`, `city`, `country`,
-`org`, `authors[]`, `domains[]`, `keywords[]`, `openAccess`. Les aides `countBy()`,
-`uniq()`, `fmt()`, `pct1()` et `esc()` sont définies lignes 67 à 86 ; `esc()` est
-obligatoire pour tout texte inséré dans le HTML.
-
-## Charte
-
-Primaire `#3e9fb5`, primaire foncée `#126c81`, primaire claire `#96d3ed` ; neutres
-`#f4f5f6`, `#e6e6e6`, `#4f4f4f`. Le mode sombre reprend `#96d3ed` comme accent pour
-rester lisible sur fond `#0e1416`.
+- `rows` est un tableau de publications filtrées, chaque champ multivalué étant un tableau.
+- `countBy(rows, (r) => r.labs)` compte une publication une seule fois par valeur : les
+  parts par pays, ville ou laboratoire ne s'additionnent donc pas à 100 %.
+- `esc()` avant toute injection de texte dans le HTML, `fmt()` pour les nombres.
+- Palette : `#3e9fb5` (primaire), `#126c81` (foncée), `#96d3ed` (claire), neutres
+  `#f4f5f6`, `#e6e6e6`, `#4f4f4f`.

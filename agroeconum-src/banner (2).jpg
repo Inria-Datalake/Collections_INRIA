@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tableau de bord — AgroEconum</title>
+<meta name="description" content="Tableau de bord scientométrique de la collection HAL Agroécologie et numérique (Inria DataLake, PEPR AgroEcoNum).">
+<style>__CSS__</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="mark"></span>
+    <span>AGROECONUM</span>
+    <span class="sub">Inria DataLake · HAL</span>
+  </div>
+  <div class="topbar-right">
+    <button class="icon-btn only-mobile" id="filtersBtn" type="button" title="Filtres" aria-label="Ouvrir les filtres">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 5h18M6 12h12M10 19h4"/></svg>
+    </button>
+    <div class="seg" role="group" aria-label="Vue">
+      <button type="button" id="vOv" aria-pressed="true">Vue d’ensemble</button>
+      <button type="button" id="vMap" aria-pressed="false">Carte &amp; réseau</button>
+    </div>
+    <span class="pill" id="countPill"><b>—</b></span>
+    <button class="icon-btn" id="themeBtn" type="button" title="Passer en thème sombre" aria-label="Changer de thème">
+      <svg id="iconSun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.2 5.2l1.6 1.6M17.2 17.2l1.6 1.6M18.8 5.2l-1.6 1.6M6.8 17.2l-1.6 1.6"/></svg>
+      <svg id="iconMoon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" hidden><path d="M20.5 14.2A8.6 8.6 0 1 1 9.8 3.5a6.8 6.8 0 0 0 10.7 10.7z"/></svg>
+    </button>
+  </div>
+</header>
+
+<div class="shell">
+  <aside class="filters" id="filters" aria-label="Filtres">
+    <div class="filters-head">
+      <h2>Filtres</h2>
+      <button class="reset" id="resetBtn" type="button" disabled>Tout effacer</button>
+    </div>
+    <div id="facetYears"></div>
+    <div id="facetTypes"></div>
+    <div id="facetLabs"></div>
+    <div id="facetPays"></div>
+    <div id="facetAuthors"></div>
+  </aside>
+
+  <main class="main">
+
+    <div class="view" id="viewOv">
+      <img class="banner" src="banner.jpg" alt="PEPR AgroEcoNum — Programme de recherche Agroécologie et Numérique" width="1024" height="158">
+
+      <div class="head">
+        <div class="eyebrow" id="eyebrow">Inria DataLake · HAL</div>
+        <h1 id="title">Agroécologie et numérique</h1>
+        <p class="lede" id="lede">Chargement des données…</p>
+      </div>
+
+      <div class="kpis" id="kpis"></div>
+
+      <div class="grid">
+        <section class="card w7">
+          <div class="card-head"><h2 class="card-title">Publications par année</h2><span class="card-sub">dépôts HAL</span></div>
+          <div class="cols" id="chartYears"></div>
+          <p class="card-note" id="yearsNote"></p>
+        </section>
+
+        <section class="card w5">
+          <div class="card-head"><h2 class="card-title">Rattachement Inria</h2><span class="card-sub">part des publications</span></div>
+          <div class="donut-wrap">
+            <div class="donut" id="chartInria"></div>
+            <div class="legend" id="legendInria"></div>
+          </div>
+        </section>
+
+        <section class="card w4">
+          <div class="card-head"><h2 class="card-title">Types de documents</h2><span class="card-sub">catégories HAL</span></div>
+          <div class="donut-wrap">
+            <div class="donut" id="chartTypes"></div>
+            <div class="legend" id="legendTypes"></div>
+          </div>
+        </section>
+
+        <section class="card w4">
+          <div class="card-head"><h2 class="card-title">Domaines HAL</h2><span class="card-sub">couverture thématique</span></div>
+          <div class="hbars" id="chartDomains"></div>
+        </section>
+
+        <section class="card w4">
+          <div class="card-head"><h2 class="card-title">Pays partenaires</h2><span class="card-sub">affiliation déclarée</span></div>
+          <table class="tbl">
+            <thead><tr><th>Pays</th><th class="num">Dépôts</th><th class="num">Part</th></tr></thead>
+            <tbody id="chartPays"></tbody>
+          </table>
+          <div class="stack" id="stackPays" aria-hidden="true"></div>
+          <p class="card-note" id="paysNote"></p>
+        </section>
+
+        <section class="card">
+          <div class="card-head"><h2 class="card-title">Villes</h2><span class="card-sub">top 10</span></div>
+          <div class="hbars" id="chartCities"></div>
+        </section>
+
+        <section class="card">
+          <div class="card-head"><h2 class="card-title">Laboratoires</h2><span class="card-sub">top 10</span></div>
+          <div class="hbars" id="chartLabs"></div>
+        </section>
+
+        <section class="card">
+          <div class="card-head"><h2 class="card-title">Organismes</h2><span class="card-sub">top 8</span></div>
+          <div class="hbars" id="chartOrgs"></div>
+        </section>
+
+        <section class="card">
+          <div class="card-head"><h2 class="card-title">Mots-clés</h2><span class="card-sub">30 termes les plus fréquents</span></div>
+          <div class="cloud" id="chartKeywords"></div>
+        </section>
+
+        <section class="callout w12">
+          <h3>Ce que ces données ne disent pas</h3>
+          <ul>
+            <li>Une publication peut être rattachée à plusieurs laboratoires, pays ou villes : les parts par pays ou par ville ne s’additionnent pas à 100 %.</li>
+            <li>Les villes sont déduites des adresses des laboratoires ; une adresse étrangère ou incomplète ne donne pas de ville et n’apparaît pas sur la carte.</li>
+            <li>Le fichier ne contient ni titre ni statut d’accès ouvert : impossible de dédoublonner les titres ou de mesurer la part en accès ouvert.</li>
+            <li>2026 et 2027 sont en cours de saisie : leurs hauteurs ne sont pas comparables aux années pleines.</li>
+          </ul>
+        </section>
+
+        <div class="foot" id="foot"></div>
+      </div>
+    </div>
+
+    <div class="view" id="viewGeo" hidden>
+      <div class="head">
+        <div class="eyebrow">Carte &amp; réseau</div>
+        <h1>Où et avec qui se publie la recherche</h1>
+        <p class="lede">Les mêmes filtres s’appliquent aux deux vues : villes de publication recomposées depuis les adresses des laboratoires, et réseau des co-signatures.</p>
+      </div>
+
+      <div class="split">
+        <section class="card">
+          <div class="card-head"><h2 class="card-title">Villes de publication</h2><span class="card-sub">France</span></div>
+          <div id="mapWrap"></div>
+          <p class="card-note" id="mapLede"></p>
+          <p class="card-note" id="mapNote"></p>
+        </section>
+
+        <section class="card">
+          <div class="card-head"><h2 class="card-title">Réseau de co-signature</h2><span class="card-sub">auteurs</span></div>
+          <div id="netWrap"></div>
+          <p class="card-note" id="netLede"></p>
+        </section>
+      </div>
+
+      <div class="foot" id="footGeo"></div>
+    </div>
+
+  </main>
+</div>
+
+<script>__JS__</script>
+</body>
+</html>

@@ -65,10 +65,10 @@
         </section>
 
         <section class="card w5">
-          <div class="card-head"><h2 class="card-title">Accès ouvert</h2><span class="card-sub">part des dépôts</span></div>
+          <div class="card-head"><h2 class="card-title">Rattachement Inria</h2><span class="card-sub">part des publications</span></div>
           <div class="donut-wrap">
-            <div class="donut" id="chartOA"></div>
-            <div class="legend" id="legendOA"></div>
+            <div class="donut" id="chartInria"></div>
+            <div class="legend" id="legendInria"></div>
           </div>
         </section>
 
@@ -86,7 +86,7 @@
         </section>
 
         <section class="card w4">
-          <div class="card-head"><h2 class="card-title">Pays partenaires</h2><span class="card-sub">affiliation</span></div>
+          <div class="card-head"><h2 class="card-title">Pays partenaires</h2><span class="card-sub">affiliation déclarée</span></div>
           <table class="tbl">
             <thead><tr><th>Pays</th><th class="num">Dépôts</th><th class="num">Part</th></tr></thead>
             <tbody id="chartPays"></tbody>
@@ -116,12 +116,12 @@
         </section>
 
         <section class="callout w12">
-          <h3>Ce que les données ne disent pas</h3>
+          <h3>Ce que ces données ne disent pas</h3>
           <ul>
-            <li>Le champ ville contient parfois des fragments d’adresse ; ils sont recomposés ici, mais la source gagnerait à être corrigée dans <code>prepare_data.ipynb</code>.</li>
-            <li>Des dépôts répètent un titre déjà présent (poster repris en communication) : le comptage porte sur les dépôts, pas sur les œuvres distinctes.</li>
-            <li>Le champ pays ne contient que trois valeurs, un « top 10 pays » ne montrerait rien.</li>
-            <li>L’année la plus récente est en cours de saisie : sa hauteur n’est pas comparable aux précédentes.</li>
+            <li>Une publication peut être rattachée à plusieurs laboratoires, pays ou villes : les parts par pays ou par ville ne s’additionnent pas à 100 %.</li>
+            <li>Les villes sont déduites des adresses des laboratoires ; une adresse étrangère ou incomplète ne donne pas de ville et n’apparaît pas sur la carte.</li>
+            <li>Le fichier ne contient ni titre ni statut d’accès ouvert : impossible de dédoublonner les titres ou de mesurer la part en accès ouvert.</li>
+            <li>2026 et 2027 sont en cours de saisie : leurs hauteurs ne sont pas comparables aux années pleines.</li>
           </ul>
         </section>
 
