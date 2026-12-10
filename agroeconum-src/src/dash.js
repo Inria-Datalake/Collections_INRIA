@@ -203,6 +203,17 @@ let HAS_INRIA = false;
 let CFG = {};
 let VIEW = 'ov';
 
+const HOME_FALLBACK = 'https://inria-datalake.github.io/Collections_INRIA/';
+
+/* page d'accueil du portail : on remonte d'un cran depuis le dossier de la collection */
+function homeUrl() {
+  if (!/^https?:$/.test(location.protocol)) return HOME_FALLBACK;
+  const parts = location.pathname.replace(/index\.html?$/, '').split('/').filter(Boolean);
+  if (!parts.length || parts[parts.length - 1] !== String(CFG.slug || '')) return HOME_FALLBACK;
+  parts.pop();
+  return '/' + (parts.length ? parts.join('/') + '/' : '');
+}
+
 function activeCount() {
   return state.years.size + state.types.size + state.labs.size + state.pays.size + state.authors.size;
 }
@@ -276,6 +287,11 @@ function facet(el, name, key, items, searchable, limit) {
     </button>
     <div class="facet-body">
       ${searchable ? `<div class="search"><svg viewBox="0 0 12 12"><circle cx="5" cy="5" r="3.4"/><path d="M8 8l3 3"/></svg><input type="search" placeholder="Rechercher…" aria-label="Rechercher dans ${esc(name)}"></div>` : ''}
+      <div class="facet-actions">
+        <button class="fa" type="button" data-all>Tout cocher</button>
+        <span class="sep">·</span>
+        <button class="fa" type="button" data-none>Tout décocher</button>
+      </div>
       <div class="list"></div>
     </div>`;
   el.appendChild(wrap);
@@ -307,6 +323,22 @@ function facet(el, name, key, items, searchable, limit) {
     wrap.querySelector('[data-on]').textContent = state[key].size ? state[key].size + ' ✓' : '';
     render();
   });
+  wrap.querySelector('[data-all]').addEventListener('click', () => {
+    const q = (input ? input.value : '').trim().toLowerCase();
+    const pool = q ? items.filter((it) => it.label.toLowerCase().includes(q)) : items;
+    pool.forEach((it) => state[key].add(it.v));
+    paint();
+    syncFacets();
+    render();
+  });
+  wrap.querySelector('[data-none]').addEventListener('click', () => {
+    state[key].clear();
+    if (input) input.value = '';
+    paint();
+    syncFacets();
+    render();
+  });
+
   if (input) input.addEventListener('input', paint);
   wrap.querySelector('.facet-head').addEventListener('click', (e) => {
     const f = e.currentTarget.closest('.facet');
@@ -816,6 +848,9 @@ async function boot() {
   $('eyebrow').textContent = CFG.eyebrow || 'Inria DataLake · HAL';
   $('title').innerHTML = esc(CFG.title || 'Tableau de bord') + ' <em id="suffix"></em>';
   document.title = (CFG.title || 'Tableau de bord') + ' — ' + (CFG.collection || 'HAL');
+
+  const home = $('homeLink');
+  if (home) home.href = CFG.home || homeUrl();
 
   const bl = $('brandLink');
   if (bl) bl.href = CFG.halUrl || 'https://inria.hal.science/search/index/?q=*&collection=' + (CFG.halCollection || String(slug).toUpperCase());

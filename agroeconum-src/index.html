@@ -430,11 +430,49 @@ h1, h2, h3, h4 { font-weight: 600; letter-spacing: -0.03em; line-height: 1.1; te
   .banner { max-height: 110px; object-fit: cover; }
   .view { padding: 0 16px; }
 }
+
+/* tout cocher / tout décocher dans chaque filtre */
+.facet-actions {
+  display: flex; align-items: center; gap: 6px;
+  padding: 0 2px 6px; font-size: 11px;
+}
+.facet-actions .fa {
+  background: none; border: 0; padding: 0; cursor: pointer;
+  color: var(--muted); font-size: 11px; font-family: inherit;
+  text-decoration: underline; text-underline-offset: 2px; text-decoration-color: var(--line-2);
+}
+.facet-actions .fa:hover { color: var(--accent-2); text-decoration-color: currentColor; }
+[data-theme="dark"] .facet-actions .fa:hover { color: var(--accent); }
+.facet-actions .sep { color: var(--line-2); }
+
+/* retour à l'accueil du portail */
+.topbar-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.home-link {
+  display: inline-flex; align-items: center; gap: 6px; flex: none;
+  color: var(--muted); text-decoration: none; font-size: 12px; font-weight: 500;
+  padding: 6px 9px; border-radius: var(--r-sm); border: 1px solid transparent;
+  transition: color .18s ease, border-color .18s ease, background .18s ease;
+}
+.home-link svg { width: 15px; height: 15px; }
+.home-link:hover { color: var(--accent-2); border-color: var(--line-2); background: var(--panel); }
+[data-theme="dark"] .home-link:hover { color: var(--accent); }
+.home-sep { width: 1px; height: 18px; background: var(--line-2); flex: none; }
+@media (max-width: 760px) {
+  .home-link span { display: none; }
+  .home-link { padding: 6px; }
+  .home-sep { display: none; }
+}
 </style>
 </head>
 <body>
 
 <header class="topbar">
+  <div class="topbar-left">
+  <a class="home-link" id="homeLink" href="../" title="Retour à l’accueil des collections">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 10.6L12 3l9 7.6"/><path d="M5.6 9.4V20h12.8V9.4"/><path d="M9.6 20v-5.4h4.8V20"/></svg>
+    <span>Accueil</span>
+  </a>
+  <span class="home-sep" aria-hidden="true"></span>
   <div class="brand">
     <span class="mark"></span>
     <a class="brand-link" id="brandLink" href="#" target="_blank" rel="noopener" title="Voir la collection sur HAL">
@@ -442,6 +480,7 @@ h1, h2, h3, h4 { font-weight: 600; letter-spacing: -0.03em; line-height: 1.1; te
       <svg class="ext" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 4h6v6"/><path d="M20 4l-8.5 8.5"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>
     </a>
     <span class="sub">Inria DataLake · HAL</span>
+  </div>
   </div>
   <div class="topbar-right">
     <button class="icon-btn only-mobile" id="filtersBtn" type="button" title="Filtres" aria-label="Ouvrir les filtres">
@@ -816,6 +855,17 @@ let HAS_INRIA = false;
 let CFG = {};
 let VIEW = 'ov';
 
+const HOME_FALLBACK = 'https://inria-datalake.github.io/Collections_INRIA/';
+
+/* page d'accueil du portail : on remonte d'un cran depuis le dossier de la collection */
+function homeUrl() {
+  if (!/^https?:$/.test(location.protocol)) return HOME_FALLBACK;
+  const parts = location.pathname.replace(/index\.html?$/, '').split('/').filter(Boolean);
+  if (!parts.length || parts[parts.length - 1] !== String(CFG.slug || '')) return HOME_FALLBACK;
+  parts.pop();
+  return '/' + (parts.length ? parts.join('/') + '/' : '');
+}
+
 function activeCount() {
   return state.years.size + state.types.size + state.labs.size + state.pays.size + state.authors.size;
 }
@@ -889,6 +939,11 @@ function facet(el, name, key, items, searchable, limit) {
     </button>
     <div class="facet-body">
       ${searchable ? `<div class="search"><svg viewBox="0 0 12 12"><circle cx="5" cy="5" r="3.4"/><path d="M8 8l3 3"/></svg><input type="search" placeholder="Rechercher…" aria-label="Rechercher dans ${esc(name)}"></div>` : ''}
+      <div class="facet-actions">
+        <button class="fa" type="button" data-all>Tout cocher</button>
+        <span class="sep">·</span>
+        <button class="fa" type="button" data-none>Tout décocher</button>
+      </div>
       <div class="list"></div>
     </div>`;
   el.appendChild(wrap);
@@ -920,6 +975,22 @@ function facet(el, name, key, items, searchable, limit) {
     wrap.querySelector('[data-on]').textContent = state[key].size ? state[key].size + ' ✓' : '';
     render();
   });
+  wrap.querySelector('[data-all]').addEventListener('click', () => {
+    const q = (input ? input.value : '').trim().toLowerCase();
+    const pool = q ? items.filter((it) => it.label.toLowerCase().includes(q)) : items;
+    pool.forEach((it) => state[key].add(it.v));
+    paint();
+    syncFacets();
+    render();
+  });
+  wrap.querySelector('[data-none]').addEventListener('click', () => {
+    state[key].clear();
+    if (input) input.value = '';
+    paint();
+    syncFacets();
+    render();
+  });
+
   if (input) input.addEventListener('input', paint);
   wrap.querySelector('.facet-head').addEventListener('click', (e) => {
     const f = e.currentTarget.closest('.facet');
@@ -1429,6 +1500,9 @@ async function boot() {
   $('eyebrow').textContent = CFG.eyebrow || 'Inria DataLake · HAL';
   $('title').innerHTML = esc(CFG.title || 'Tableau de bord') + ' <em id="suffix"></em>';
   document.title = (CFG.title || 'Tableau de bord') + ' — ' + (CFG.collection || 'HAL');
+
+  const home = $('homeLink');
+  if (home) home.href = CFG.home || homeUrl();
 
   const bl = $('brandLink');
   if (bl) bl.href = CFG.halUrl || 'https://inria.hal.science/search/index/?q=*&collection=' + (CFG.halCollection || String(slug).toUpperCase());
