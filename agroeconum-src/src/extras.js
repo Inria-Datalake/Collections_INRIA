@@ -75,18 +75,28 @@ function renderTable() {
   renderChips();
 }
 
+const CHIP_LABEL = {
+  years: 'Année', types: 'Type', orgs: 'Organisme', labs: 'Structure', cities: 'Ville',
+  domains: 'Domaine', pays: 'Pays', authors: 'Auteur', kw: 'Mot-clé',
+  projects: 'Projet ANR', teams: 'Équipe'
+};
+
+function chipText(k, v) {
+  if (k === 'types') return DOCTYPES[v] || v;
+  if (k === 'pays') return COUNTRY(v);
+  return v;
+}
+
 function renderChips() {
   const box = $('chips');
   if (!box) return;
   const chips = [];
-  state.years.forEach((v) => chips.push(['years', 'Année', v]));
-  state.types.forEach((v) => chips.push(['types', 'Type', DOCTYPES[v] || v]));
-  state.labs.forEach((v) => chips.push(['labs', 'Structure', v]));
-  state.pays.forEach((v) => chips.push(['pays', 'Pays', COUNTRY(v)]));
-  state.authors.forEach((v) => chips.push(['authors', 'Auteur', v]));
-  state.kw.forEach((v) => chips.push(['kw', 'Mot-clé', v]));
+  Object.keys(CHIP_LABEL).forEach((k) => {
+    if (!state[k]) return;
+    state[k].forEach((v) => chips.push([k, v]));
+  });
   box.innerHTML = chips.length
-    ? chips.map(([k, n, v]) => `<button class="chip" type="button" data-k="${k}" data-v="${esc(v)}" title="Retirer ce filtre"><span>${esc(n)} : ${esc(v)}</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 3l-6 6"/></svg></button>`).join('')
+    ? chips.map(([k, v]) => `<button class="chip" type="button" data-k="${k}" data-v="${esc(v)}" title="Retirer ce filtre"><span>${esc(CHIP_LABEL[k])} : ${esc(chipText(k, v))}</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 3l-6 6"/></svg></button>`).join('')
     : '<span class="empty-note">Aucun filtre actif.</span>';
 }
 
@@ -436,13 +446,21 @@ function bindExtras() {
     });
   });
 
-  $('chartKeywords').addEventListener('click', (e) => {
-    const s = e.target.closest('span[data-kw]');
-    if (!s) return;
-    state.kw.clear();
-    state.kw.add(s.dataset.kw);
-    syncFacets();
-    render();
-    showView('data');
+  // un clic sur n'importe quel élément de graphique filtre sur sa valeur
+  ['viewOv', 'viewGeo'].forEach((id) => {
+    const view = $(id);
+    if (!view) return;
+    view.addEventListener('click', (e) => {
+      const el = e.target.closest('[data-filter]');
+      if (!el) return;
+      const key = el.dataset.filter;
+      const v = el.dataset.v;
+      if (!key || v === undefined || !state[key]) return;
+      state[key].clear();
+      state[key].add(v);
+      syncFacets();
+      render();
+      showView('data');
+    });
   });
 }

@@ -181,3 +181,25 @@ Les pays sans barycentre connu (Maurice, par exemple) sont listés sous la carte
   carte dédiée.
 - L'export PNG dessine les graphiques en SVG puis les rasterise : les polices
   personnalisées ne sont pas embarquées, le rendu utilise la police système.
+
+## Retours de décembre 2026
+
+- Intitulé borné à l'année en cours (2022–2026) même si quelques dépôts sont datés 2027.
+- Date d'extraction en pied de page, lue dans `docs/<collection>/dashboard.json`
+  (`{"extracted": "2026-12-10"}`) ; `tools/xlsx_to_json.py` la réécrit à chaque
+  régénération des données.
+- « Accueil » ramène au début du tableau de bord (filtres et vue réinitialisés) ; le
+  portail des collections est lié en pied de page.
+- Lien de marque corrigé : `https://hal.science/AGROECONUM` (idem INTERSTICES,
+  PEPR_SANTENUM), défini par `halUrl` dans `COLLECTIONS`.
+- Tous les types de documents sont affichés (anneau jusqu'à quatre, barres au-delà) et
+  `UNDEFINED` s'affiche « Preprint ».
+- Carte « Villes des organismes » : la ville vient du champ ville de l'adresse de la
+  structure dans l'export AureHAL, pas de l'adresse des auteurs.
+- « Organismes » ajoute Inria depuis la mention « Inria : oui », absente du champ
+  organismes de l'export.
+- Filtres Organisme, Ville et Domaine ajoutés ; Équipe de recherche et Projet ANR
+  apparaissent automatiquement dès que les données portent les champs `teams` et
+  `projects` (listes de chaînes par publication).
+- Un clic sur n'importe quel élément de graphique (année, type, organisme, laboratoire,
+  ville, domaine, pays, mot-clé) applique ce filtre et ouvre la vue Données.

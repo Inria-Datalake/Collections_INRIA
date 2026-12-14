@@ -515,8 +515,13 @@ h1, h2, h3, h4 { font-weight: 600; letter-spacing: -0.03em; line-height: 1.1; te
     </div>
     <div id="facetYears"></div>
     <div id="facetTypes"></div>
+    <div id="facetOrgs"></div>
     <div id="facetLabs"></div>
+    <div id="facetTeams"></div>
+    <div id="facetCities"></div>
+    <div id="facetDomains"></div>
     <div id="facetPays"></div>
+    <div id="facetProjects"></div>
     <div id="facetAuthors"></div>
   </aside>
 
@@ -562,7 +567,7 @@ h1, h2, h3, h4 { font-weight: 600; letter-spacing: -0.03em; line-height: 1.1; te
         </section>
 
         <section class="card">
-          <div class="card-head"><h2 class="card-title">Villes</h2><button class="icon-btn sm png" data-png="villes" type="button" title="Exporter ce graphique en PNG" aria-label="Exporter Villes en PNG"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.6"/><path d="M21 16l-5-5-6 6"/></svg></button><span class="card-sub">top 10</span></div>
+          <div class="card-head"><h2 class="card-title" title="Ville déclarée dans l’adresse de la structure (entité AureHAL), et non l’adresse des auteurs.">Villes des organismes</h2><button class="icon-btn sm png" data-png="villes" type="button" title="Exporter ce graphique en PNG" aria-label="Exporter Villes en PNG"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.6"/><path d="M21 16l-5-5-6 6"/></svg></button><span class="card-sub">top 10</span></div>
           <div class="hbars" id="chartCities"></div>
         </section>
 
@@ -572,7 +577,7 @@ h1, h2, h3, h4 { font-weight: 600; letter-spacing: -0.03em; line-height: 1.1; te
         </section>
 
         <section class="card">
-          <div class="card-head"><h2 class="card-title">Organismes</h2><button class="icon-btn sm png" data-png="organismes" type="button" title="Exporter ce graphique en PNG" aria-label="Exporter Organismes en PNG"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.6"/><path d="M21 16l-5-5-6 6"/></svg></button><span class="card-sub">top 8</span></div>
+          <div class="card-head"><h2 class="card-title" title="Inria est ajouté depuis la mention « Inria : oui » de l’export AureHAL ; les autres organismes viennent du champ organismes de la même export.">Organismes</h2><button class="icon-btn sm png" data-png="organismes" type="button" title="Exporter ce graphique en PNG" aria-label="Exporter Organismes en PNG"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.6"/><path d="M21 16l-5-5-6 6"/></svg></button><span class="card-sub">top 8</span></div>
           <div class="hbars" id="chartOrgs"></div>
         </section>
 
@@ -631,7 +636,7 @@ h1, h2, h3, h4 { font-weight: 600; letter-spacing: -0.03em; line-height: 1.1; te
         </section>
 
         <section class="card">
-          <div class="card-head"><h2 class="card-title">Villes de publication</h2><button class="icon-btn sm png" data-png="carte-france" type="button" title="Exporter ce graphique en PNG" aria-label="Exporter Villes de publication en PNG"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.6"/><path d="M21 16l-5-5-6 6"/></svg></button><span class="card-sub">France</span></div>
+          <div class="card-head"><h2 class="card-title" title="Ville déclarée dans l’adresse de la structure (entité AureHAL).">Villes des organismes</h2><button class="icon-btn sm png" data-png="carte-france" type="button" title="Exporter ce graphique en PNG" aria-label="Exporter Villes de publication en PNG"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.6"/><path d="M21 16l-5-5-6 6"/></svg></button><span class="card-sub">France</span></div>
           <div id="mapWrap"></div>
           <p class="card-note" id="mapLede"></p>
           <p class="card-note" id="mapNote"></p>
@@ -661,6 +666,7 @@ const COLLECTIONS = {
     collection: 'Agroeconum',
     brandName: 'AGROECONUM',
     accent: '#3e9fb5', glow: '#96d3ed', deep: '#126c81', soft: '#eaf4f7',
+    halUrl: 'https://hal.science/AGROECONUM',
     ramp: ['#126c81', '#1f8098', '#2b92a9', '#3e9fb5', '#5fb3c6', '#7fc4d4', '#a0d5e1', '#c2e5ee']
   },
   interstices: {
@@ -669,6 +675,7 @@ const COLLECTIONS = {
     collection: 'Interstices',
     brandName: 'INTERSTICES',
     accent: '#1d9e75', glow: '#5dcaa5', deep: '#085041', soft: '#e1f5ee',
+    halUrl: 'https://hal.science/INTERSTICES',
     ramp: ['#085041', '#0f6b53', '#15805f', '#1d9e75', '#3fb98d', '#5dcaa5', '#9fe1cb', '#e1f5ee']
   },
   pepr_santenum: {
@@ -677,6 +684,7 @@ const COLLECTIONS = {
     collection: 'PEPR Santé Numérique',
     brandName: 'PEPR SANTÉ NUMÉRIQUE',
     accent: '#185fa5', glow: '#4fa3e8', deep: '#0c447c', soft: '#e6f1fb',
+    halUrl: 'https://hal.science/PEPR_SANTENUM',
     ramp: ['#0c447c', '#12558f', '#185fa5', '#2b76bd', '#4fa3e8', '#7fc4f4', '#b5d4f4', '#e6f1fb']
   }
 };
@@ -760,7 +768,7 @@ const DOCTYPES = {
   ART: 'Article dans une revue', COMM: 'Communication dans un congrès', POSTER: 'Poster',
   COUV: 'Chapitre d’ouvrage', OUV: 'Ouvrage', DOUV: 'Direction d’ouvrage', BOOK: 'Livre',
   ISSUE: 'Numéro de revue', PATENT: 'Brevet', THESE: 'Thèse', HDR: 'Habilitation à diriger des recherches',
-  MEM: 'Mémoire', REPORT: 'Rapport', UNDEFINED: 'Non défini', OTHER: 'Autre', SOFTWARE: 'Logiciel',
+  MEM: 'Mémoire', REPORT: 'Rapport', UNDEFINED: 'Preprint', OTHER: 'Autre', SOFTWARE: 'Logiciel',
   VIDEO: 'Vidéo', IMG: 'Image', SON: 'Son', MAP: 'Carte', LECTURE: 'Cours', BLOG: 'Billet de blog',
   PRESCONF: 'Présentation dans une conférence', NOTICE: 'Notice', MANUAL: 'Manuel', TRAD: 'Traduction',
   ETAB: 'Établissement', RELEASE: 'Logiciel (version)'
@@ -848,11 +856,13 @@ function bindTips(root) {
 
 const CHARTS = {};
 
-const state = { years: new Set(), types: new Set(), labs: new Set(), pays: new Set(), authors: new Set(), kw: new Set() };
+const state = { years: new Set(), types: new Set(), labs: new Set(), orgs: new Set(), pays: new Set(),
+  cities: new Set(), domains: new Set(), authors: new Set(), kw: new Set(), projects: new Set(), teams: new Set() };
 let DATA = [];
 let HAS_OA = false;
 let HAS_INRIA = false;
 let CFG = {};
+let EXTRACTED = null;
 let VIEW = 'ov';
 
 const HOME_FALLBACK = 'https://inria-datalake.github.io/Collections_INRIA/';
@@ -866,8 +876,14 @@ function homeUrl() {
   return '/' + (parts.length ? parts.join('/') + '/' : '');
 }
 
+// Inria n'apparaît pas dans le champ organismes : on l'ajoute depuis la mention « Inria : oui »
+function orgList(r) {
+  const base = r.orgs || [];
+  return r.inria ? uniq(base.concat('Inria')) : base;
+}
+
 function activeCount() {
-  return state.years.size + state.types.size + state.labs.size + state.pays.size + state.authors.size;
+  return Object.keys(state).reduce((n, k) => n + state[k].size, 0);
 }
 
 function matches(r) {
@@ -875,6 +891,11 @@ function matches(r) {
   if (state.types.size && !state.types.has(r.type)) return false;
   if (state.labs.size && !r.labs.some((v) => state.labs.has(v))) return false;
   if (state.pays.size && !r.countries.some((v) => state.pays.has(v))) return false;
+  if (state.orgs.size && !orgList(r).some((v) => state.orgs.has(v))) return false;
+  if (state.cities.size && !r.cities.some((v) => state.cities.has(v))) return false;
+  if (state.domains.size && !uniq((r.domains || []).map(DOMAIN)).some((v) => state.domains.has(v))) return false;
+  if (state.projects.size && !(r.projects || []).some((v) => state.projects.has(v))) return false;
+  if (state.teams.size && !(r.teams || []).some((v) => state.teams.has(v))) return false;
   if (state.authors.size && !r.authorList.some((a) => state.authors.has(a))) return false;
   if (state.kw.size && ![...state.kw].every((k) => r.keywords.includes(k))) return false;
   return true;
@@ -890,11 +911,26 @@ function buildFacets() {
   const pays = countBy(DATA, (r) => r.countries);
   const authors = countBy(DATA, (r) => r.authorList);
 
+  const orgs = countBy(DATA, orgList);
+  const cities = countBy(DATA, (r) => r.cities);
+  const doms = countBy(DATA, (r) => uniq((r.domains || []).map(DOMAIN)).filter(Boolean));
+
   facet($('facetYears'), 'Année', 'years', years.map(([v, n]) => ({ v, n, label: v })), false);
   facet($('facetTypes'), 'Type de document', 'types', types.map(([v, n]) => ({ v, n, label: DOCTYPES[v] || v })), false);
+  facet($('facetOrgs'), 'Organisme', 'orgs', orgs.map(([v, n]) => ({ v, n, label: v })), true, 20);
   facet($('facetLabs'), 'Laboratoire', 'labs', labs.map(([v, n]) => ({ v, n, label: v })), true);
+  facet($('facetCities'), 'Ville', 'cities', cities.map(([v, n]) => ({ v, n, label: v })), true, 20);
+  facet($('facetDomains'), 'Domaine', 'domains', doms.map(([v, n]) => ({ v, n, label: v })), false);
   facet($('facetPays'), 'Pays', 'pays', pays.map(([v, n]) => ({ v, n, label: COUNTRY(v) })), false);
   facet($('facetAuthors'), 'Auteur', 'authors', authors.map(([v, n]) => ({ v, n, label: v })), true, 24);
+
+  // facettes optionnelles : elles n'apparaissent que si la source porte le champ
+  const opt = (id, name, key) => {
+    if (!DATA.some((r) => (r[key] || []).length)) return;
+    facet($(id), name, key, countBy(DATA, (r) => r[key]).map(([v, n]) => ({ v, n, label: v })), true, 20);
+  };
+  opt('facetTeams', 'Équipe de recherche', 'teams');
+  opt('facetProjects', 'Projet ANR', 'projects');
 }
 
 const CODE_EN = {
@@ -1019,7 +1055,7 @@ function hbars(el, items, opts) {
   if (!items.length) { el.innerHTML = '<div class="empty-note">Aucune donnée avec ces filtres</div>'; return; }
   const max = Math.max(1, ...items.map((i) => i.v));
   el.innerHTML = items.map((it, i) => `
-    <div class="hbar ${i === 0 && !opts.noTop ? 'top' : ''}" data-tip="${tipTxt(it.label, it.v, opts.total, opts.unit)}">
+    <div class="hbar ${i === 0 && !opts.noTop ? 'top' : ''}" data-tip="${tipTxt(it.label, it.v, opts.total, opts.unit)}"${opts.filter ? ` data-filter="${opts.filter}" data-v="${esc(it.value !== undefined ? it.value : it.label)}"` : ''}>
       <span class="lbl">${esc(it.label)}</span>
       <span class="val">${fmt(it.v)}${opts.suffix || ''}</span>
       <span class="track"><span class="fill" style="width:${Math.max(2, Math.round((it.v / max) * 100))}%"></span></span>
@@ -1032,14 +1068,14 @@ function columns(el, items, opts) {
   const max = Math.max(1, ...items.map((i) => i.v));
   const H = 128;
   el.innerHTML = items.map((it) => `
-    <div class="col ${it.partial ? 'partial' : ''}" data-tip="${tipTxt(it.label, it.v, opts.total, 'publications')}${it.partial ? ' <span>· année incomplète</span>' : ''}">
+    <div class="col ${it.partial ? 'partial' : ''}" data-tip="${tipTxt(it.label, it.v, opts.total, 'publications')}${it.partial ? ' <span>· année incomplète</span>' : ''}"${opts.filter ? ` data-filter="${opts.filter}" data-v="${esc(it.label)}"` : ''}>
       <span class="num">${fmt(it.v)}</span>
       <div class="bar" style="height:${Math.max(3, Math.round((it.v / max) * H))}px"></div>
       <span class="yr">${esc(it.label)}</span>
     </div>`).join('');
 }
 
-function donut(el, legendEl, items, centerValue, centerLabel) {
+function donut(el, legendEl, items, centerValue, centerLabel, filter) {
   const total = items.reduce((s, i) => s + i.v, 0) || 1;
   const R = 54, C = 2 * Math.PI * R;
   let off = 0;
@@ -1047,7 +1083,7 @@ function donut(el, legendEl, items, centerValue, centerLabel) {
     const len = (it.v / total) * C;
     const s = `<circle class="ring" cx="66" cy="66" r="${R}" stroke="${it.color || RAMP[i % RAMP.length]}"
       stroke-dasharray="${Math.max(0, len - 2)} ${C - Math.max(0, len - 2)}" stroke-dashoffset="${-off}"
-      data-tip="${tipTxt(it.label, it.v, total, 'publications')}"></circle>`;
+      data-tip="${tipTxt(it.label, it.v, total, 'publications')}"${filter ? ` data-filter="${filter}" data-v="${esc(it.value !== undefined ? it.value : it.label)}"` : ''}></circle>`;
     off += len;
     return s;
   }).join('');
@@ -1055,7 +1091,7 @@ function donut(el, legendEl, items, centerValue, centerLabel) {
     <div class="center"><b>${esc(centerValue)}</b><span>${esc(centerLabel || '')}</span></div>`;
   if (legendEl) {
     legendEl.innerHTML = items.map((it, i) => `
-      <div class="legend-row" data-tip="${tipTxt(it.label, it.v, total, 'publications')}">
+      <div class="legend-row" data-tip="${tipTxt(it.label, it.v, total, 'publications')}"${filter ? ` data-filter="${filter}" data-v="${esc(it.value !== undefined ? it.value : it.label)}"` : ''}>
         <span class="sw" style="background:${it.color || RAMP[i % RAMP.length]}"></span>
         <span class="nm">${esc(it.label)}</span>
         <span class="vl">${fmt(it.v)} · ${Math.round((it.v / total) * 100)} %</span>
@@ -1071,7 +1107,7 @@ function cloud(el, items, opts) {
     const t = max === min ? 0.5 : (it.v - min) / (max - min);
     const size = 12.5 + t * 17;
     const color = RAMP[Math.min(RAMP.length - 1, Math.max(0, RAMP.length - 1 - Math.round(t * 6)))];
-    return `<span data-kw="${esc(it.label)}" data-tip="${tipTxt(it.label, it.v, opts.total, 'publications')}" style="font-size:${size.toFixed(1)}px;color:${color}">${esc(it.label)}</span>`;
+    return `<span data-kw="${esc(it.label)}" data-filter="kw" data-v="${esc(it.label)}" data-tip="${tipTxt(it.label, it.v, opts.total, 'publications')}" style="font-size:${size.toFixed(1)}px;color:${color}">${esc(it.label)}</span>`;
   }).join('');
 }
 
@@ -1155,7 +1191,7 @@ function render() {
   const maxYear = DATA.length ? Math.max(...DATA.map((r) => Number(r.year))) : null;
   const partial = lastYear && Number(lastYear) === maxYear;
   const yearItems = years.map(([y, v]) => ({ label: y, v, partial: y === lastYear && partial }));
-  columns($('chartYears'), yearItems, { total: n });
+  columns($('chartYears'), yearItems, { total: n, filter: 'years' });
   CHARTS.annees = { kind: 'columns', title: 'Publications par année', items: yearItems, total: n };
   $('yearsNote').textContent = years.length >= 2 && partial
     ? `${lastYear} n’est pas une année pleine : ${fmt(years[years.length - 1][1])} publications à ce jour, contre ${fmt(years[years.length - 2][1])} en ${years[years.length - 2][0]}.`
@@ -1176,19 +1212,17 @@ function render() {
 
   /* types */
   const types = countBy(rows, (r) => r.type);
-  const topT = types.slice(0, 5).map(([t, v]) => ({ label: DOCTYPES[t] || t, v }));
-  const restT = types.slice(5).reduce((s, [, v]) => s + v, 0);
-  if (restT) topT.push({ label: `Autres (${types.length - 5})`, v: restT });
-  // une seule catégorie donnerait un anneau plein : on passe en barres
+  const typeItems = types.map(([t, v]) => ({ label: DOCTYPES[t] || t, v, value: t }));
+  // tous les types sont affichés : anneau jusqu'à quatre, barres au-delà
   const typeDonut = $('chartTypes');
-  if (types.length <= 2) {
-    typeDonut.hidden = true;
-    hbars($('legendTypes'), types.map(([t, v]) => ({ label: DOCTYPES[t] || t, v })), { total: n, unit: 'publications' });
-    CHARTS.types = { kind: 'hbars', title: 'Types de documents', items: types.map(([t, v]) => ({ label: DOCTYPES[t] || t, v })), total: n };
-  } else {
+  if (types.length <= 4) {
     typeDonut.hidden = false;
-    donut(typeDonut, $('legendTypes'), topT, fmt(types.length), 'types');
-    CHARTS.types = { kind: 'donut', title: 'Types de documents', items: topT, center: fmt(types.length), centerLabel: 'types' };
+    donut(typeDonut, $('legendTypes'), typeItems, fmt(types.length), 'types', 'types');
+    CHARTS.types = { kind: 'donut', title: 'Types de documents', items: typeItems, center: fmt(types.length), centerLabel: 'types' };
+  } else {
+    typeDonut.hidden = true;
+    hbars($('legendTypes'), typeItems, { total: n, unit: 'publications', filter: 'types' });
+    CHARTS.types = { kind: 'hbars', title: 'Types de documents', items: typeItems, total: n };
   }
 
   /* domaines */
@@ -1198,22 +1232,22 @@ function render() {
     uniq((r.domains || []).map(DOMAIN)).filter(Boolean).forEach((lab) => domMap.set(lab, (domMap.get(lab) || 0) + 1));
   });
   const doms = [...domMap.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8).map(([label, v]) => ({ label, v }));
-  hbars($('chartDomains'), doms, { total: n });
+  hbars($('chartDomains'), doms, { total: n, filter: 'domains' });
   CHARTS.domaines = { kind: 'hbars', title: 'Domaines HAL', items: doms, total: n };
 
   /* villes */
   const cities = countBy(rows, (r) => r.cities).slice(0, 10).map(([c, v]) => ({ label: c, v }));
-  hbars($('chartCities'), cities, { total: n, unit: 'publications' });
+  hbars($('chartCities'), cities, { total: n, unit: 'publications', filter: 'cities' });
   CHARTS.villes = { kind: 'hbars', title: 'Villes', items: cities, total: n };
 
   /* labos */
   const labs = countBy(rows, (r) => r.labs).slice(0, 10).map(([l, v]) => ({ label: l, v }));
-  hbars($('chartLabs'), labs, { total: n, unit: 'publications' });
+  hbars($('chartLabs'), labs, { total: n, unit: 'publications', filter: 'labs' });
   CHARTS.laboratoires = { kind: 'hbars', title: 'Laboratoires', items: labs, total: n };
 
   /* organismes */
-  const orgs = countBy(rows, (r) => r.orgs).slice(0, 8).map(([o, v]) => ({ label: shortOrg(o), v }));
-  hbars($('chartOrgs'), orgs, { total: n, unit: 'publications' });
+  const orgs = countBy(rows, orgList).slice(0, 8).map(([o, v]) => ({ label: shortOrg(o), v, value: o }));
+  hbars($('chartOrgs'), orgs, { total: n, unit: 'publications', filter: 'orgs' });
   CHARTS.organismes = { kind: 'hbars', title: 'Organismes', items: orgs, total: n };
 
   /* mots-clés */
@@ -1227,12 +1261,15 @@ function render() {
   buildNet($('netWrap'), rows);
 
   $('footGeo').innerHTML = $('foot').innerHTML;
-  $('foot').innerHTML = `Source : export AureHAL, collection ${esc(CFG.collection || 'AgroEconum')}, ${fmt(DATA.length)} publications extraites le ${dateFr()}. Villes déduites des adresses des laboratoires.`;
+  $('foot').innerHTML = `Source : export AureHAL, collection ${esc(CFG.collection || '')}, ${fmt(DATA.length)} publications.`
+    + (EXTRACTED ? ` Données extraites de HAL le ${dateFr(EXTRACTED)}.` : '')
+    + ' Villes des organismes, déduites des adresses des structures.'
+    + ` <a href="${esc(homeUrl())}">Portail des collections</a>.`;
 }
 
-function dateFr() {
-  const d = new Date().toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
-  return d.replace(/^1 /, '1er ');
+function dateFr(when) {
+  const date = when instanceof Date && !Number.isNaN(when.getTime()) ? when : new Date();
+  return date.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }).replace(/^1 /, '1er ');
 }
 
 /* ------------------------------------------------------------------ map */
@@ -1475,7 +1512,10 @@ function normalize(raw) {
     domains: arr(raw.domains),
     keywords: arr(raw.keywords),
     openAccess: raw.openAccess == null ? null : !!raw.openAccess,
-    inria: raw.inria == null ? null : !!raw.inria
+    inria: raw.inria == null ? null : !!raw.inria,
+    // champs optionnels : projets ANR et équipes de recherche, s'ils sont extraits
+    projects: arr(raw.projects || raw.projet || raw.anr),
+    teams: arr(raw.teams || raw.team || raw.equipes || raw.researchTeams)
   };
 }
 
@@ -1502,11 +1542,25 @@ async function boot() {
   document.title = (CFG.title || 'Tableau de bord') + ' — ' + (CFG.collection || 'HAL');
 
   const home = $('homeLink');
-  if (home) home.href = CFG.home || homeUrl();
+  if (home) {
+    home.href = '#';
+    home.title = 'Revenir au début du tableau de bord';
+    home.addEventListener('click', (e) => {
+      e.preventDefault();
+      Object.keys(state).forEach((k) => state[k].clear());
+      syncFacets();
+      showView('ov');
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  }
 
   const bl = $('brandLink');
   if (bl) bl.href = CFG.halUrl || 'https://inria.hal.science/search/index/?q=*&collection=' + (CFG.halCollection || String(slug).toUpperCase());
   if ($('printTitle')) $('printTitle').textContent = (CFG.title || 'Tableau de bord') + ' — ' + (CFG.collection || 'HAL');
+
+  // date d'extraction : renseignée dans dashboard.json (« extracted »), sinon omise
+  if (CFG.extracted) EXTRACTED = new Date(CFG.extracted);
 
   let data;
   try {
@@ -1526,9 +1580,12 @@ async function boot() {
 
   DATA = data.map(normalize);
   const sfx = $('suffix');
-  if (sfx) sfx.textContent = DATA.length
-    ? `${Math.min(...DATA.map((r) => Number(r.year)).filter(Boolean))}–${Math.max(...DATA.map((r) => Number(r.year)).filter(Boolean))}`
-    : '';
+  // l'année en cours borne l'intitulé, même si quelques dépôts sont datés plus loin
+  if (sfx) {
+    const ys = DATA.map((r) => Number(r.year)).filter(Boolean);
+    const now = new Date().getFullYear();
+    sfx.textContent = ys.length ? `${Math.min(...ys)}–${Math.min(Math.max(...ys), now)}` : '';
+  }
 
   HAS_OA = DATA.some((r) => r.openAccess !== null);
   HAS_INRIA = DATA.some((r) => r.inria !== null);
@@ -1543,7 +1600,7 @@ async function boot() {
     : [
       'Une publication peut être rattachée à plusieurs laboratoires, pays ou villes : les parts par pays ou par ville ne s’additionnent pas à 100 %.',
       'Les villes sont déduites des adresses des laboratoires ; les adresses étrangères ou incomplètes ne donnent pas de ville et n’apparaissent pas sur la carte.',
-      'Le fichier ne contient ni titre ni statut d’accès ouvert : impossible de dédoublonner les titres ou de mesurer l’accès ouvert.',
+      'Les doublons sont traités en amont dans HAL : ils ne sont pas repérés ici. Si vous relevez une erreur dans une notice, contactez le support HAL.',
       'La dernière année est en cours de saisie : sa hauteur n’est pas comparable aux années pleines.'
     ];
   $('caveats').innerHTML = caveats.map((c) => `<li>${esc(c)}</li>`).join('');
@@ -1646,18 +1703,28 @@ function renderTable() {
   renderChips();
 }
 
+const CHIP_LABEL = {
+  years: 'Année', types: 'Type', orgs: 'Organisme', labs: 'Structure', cities: 'Ville',
+  domains: 'Domaine', pays: 'Pays', authors: 'Auteur', kw: 'Mot-clé',
+  projects: 'Projet ANR', teams: 'Équipe'
+};
+
+function chipText(k, v) {
+  if (k === 'types') return DOCTYPES[v] || v;
+  if (k === 'pays') return COUNTRY(v);
+  return v;
+}
+
 function renderChips() {
   const box = $('chips');
   if (!box) return;
   const chips = [];
-  state.years.forEach((v) => chips.push(['years', 'Année', v]));
-  state.types.forEach((v) => chips.push(['types', 'Type', DOCTYPES[v] || v]));
-  state.labs.forEach((v) => chips.push(['labs', 'Structure', v]));
-  state.pays.forEach((v) => chips.push(['pays', 'Pays', COUNTRY(v)]));
-  state.authors.forEach((v) => chips.push(['authors', 'Auteur', v]));
-  state.kw.forEach((v) => chips.push(['kw', 'Mot-clé', v]));
+  Object.keys(CHIP_LABEL).forEach((k) => {
+    if (!state[k]) return;
+    state[k].forEach((v) => chips.push([k, v]));
+  });
   box.innerHTML = chips.length
-    ? chips.map(([k, n, v]) => `<button class="chip" type="button" data-k="${k}" data-v="${esc(v)}" title="Retirer ce filtre"><span>${esc(n)} : ${esc(v)}</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 3l-6 6"/></svg></button>`).join('')
+    ? chips.map(([k, v]) => `<button class="chip" type="button" data-k="${k}" data-v="${esc(v)}" title="Retirer ce filtre"><span>${esc(CHIP_LABEL[k])} : ${esc(chipText(k, v))}</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 3l-6 6"/></svg></button>`).join('')
     : '<span class="empty-note">Aucun filtre actif.</span>';
 }
 
@@ -2007,14 +2074,22 @@ function bindExtras() {
     });
   });
 
-  $('chartKeywords').addEventListener('click', (e) => {
-    const s = e.target.closest('span[data-kw]');
-    if (!s) return;
-    state.kw.clear();
-    state.kw.add(s.dataset.kw);
-    syncFacets();
-    render();
-    showView('data');
+  // un clic sur n'importe quel élément de graphique filtre sur sa valeur
+  ['viewOv', 'viewGeo'].forEach((id) => {
+    const view = $(id);
+    if (!view) return;
+    view.addEventListener('click', (e) => {
+      const el = e.target.closest('[data-filter]');
+      if (!el) return;
+      const key = el.dataset.filter;
+      const v = el.dataset.v;
+      if (!key || v === undefined || !state[key]) return;
+      state[key].clear();
+      state[key].add(v);
+      syncFacets();
+      render();
+      showView('data');
+    });
   });
 }
 </script>

@@ -12,6 +12,7 @@ Usage :
 Dépendances : pandas et openpyxl (pip install pandas openpyxl).
 """
 import json
+import os
 import re
 import sys
 
@@ -172,6 +173,14 @@ def main():
 
     with open(dst, "w", encoding="utf-8") as f:
         json.dump(out, f, ensure_ascii=False, separators=(",", ":"))
+
+    # date d'extraction affichée dans le pied de page du tableau de bord
+    import datetime
+    dash = os.path.join(os.path.dirname(dst) or ".", "..", "dashboard.json")
+    with open(dash, "w", encoding="utf-8") as f:
+        json.dump({"extracted": datetime.date.today().isoformat()}, f, ensure_ascii=False, indent=2)
+        f.write("\n")
+    print(f"date d'extraction écrite dans {dash}")
 
     n_lab = sum(1 for r in out if r["labs"])
     n_city = sum(1 for r in out if r["cities"])
