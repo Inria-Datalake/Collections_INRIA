@@ -171,15 +171,35 @@ function slugFromPath() {
 function tipShow(html, ev) {
   const t = $('tip');
   if (!t) return;
+  clearTimeout(tipTimer);
+  if (t.dataset.html === html && !t.hidden) return;
+  t.dataset.html = html;
   t.innerHTML = html;
+  t.classList.toggle('tip-rich', html.indexOf('tip-links') >= 0);
   t.hidden = false;
-  t.style.left = ev.clientX + 'px';
-  t.style.top = ev.clientY + 'px';
+  const pad = 12;
+  const w = t.offsetWidth, h = t.offsetHeight;
+  let x = ev.clientX + 18;
+  let y = ev.clientY - 24;
+  if (x + w + pad > window.innerWidth) x = Math.max(pad, ev.clientX - w - 18);
+  if (y + h + pad > window.innerHeight) y = window.innerHeight - h - pad;
+  if (y < pad) y = pad;
+  t.style.left = x + 'px';
+  t.style.top = y + 'px';
 }
 
+let tipTimer = null;
+
 function tipHide() {
-  const t = $('tip');
-  if (t) t.hidden = true;
+  clearTimeout(tipTimer);
+  tipTimer = setTimeout(() => {
+    const t = $('tip');
+    if (t) t.hidden = true;
+  }, 260);
+}
+
+function tipKeep() {
+  clearTimeout(tipTimer);
 }
 
 function bindTips(root) {
@@ -191,6 +211,9 @@ function bindTips(root) {
     const g = e.target.closest('[data-tip]');
     if (g) tipShow(g.dataset.tip, e);
     else tipHide();
+  });
+  root.addEventListener('pointerout', (e) => {
+    if (!e.relatedTarget || !e.relatedTarget.closest('[data-tip]')) tipHide();
   });
   root.addEventListener('pointerleave', tipHide);
 }
@@ -693,9 +716,14 @@ function buildWorld(el, rows) {
 function buildNet(el, rows) {
   const pair = new Map();
   const authorCount = new Map();
+  const byAuthor = new Map();
   rows.forEach((r) => {
     const as = uniq(r.authorList);
-    as.forEach((a) => authorCount.set(a, (authorCount.get(a) || 0) + 1));
+    as.forEach((a) => {
+      authorCount.set(a, (authorCount.get(a) || 0) + 1);
+      if (!byAuthor.has(a)) byAuthor.set(a, []);
+      byAuthor.get(a).push(r);
+    });
     for (let i = 0; i < as.length; i++) {
       for (let j = i + 1; j < as.length; j++) {
         const k = as[i] < as[j] ? as[i] + '|' + as[j] : as[j] + '|' + as[i];
@@ -707,21 +735,41 @@ function buildNet(el, rows) {
   const keep = [...authorCount.entries()]
     .filter(([, c]) => c >= 2)
     .sort((a, b) => b[1] - a[1])
-    .slice(0, 38);
+    .slice(0, 46);
   const index = new Map(keep.map(([a], i) => [a, i]));
   const n = keep.length;
 
   if (n < 3) {
     el.innerHTML = '<div class="empty-note">Pas assez de co-signatures avec ces filtres.</div>';
     $('netLede').textContent = '';
+    const lg = $('netLegend');
+    if (lg) lg.innerHTML = '';
     return;
   }
 
-  const W = 560, H = 520, cx = W / 2, cy = H / 2;
+  // couleur : laboratoire dominant de l'auteur
+  const labTotals = countBy(rows, (r) => r.labs).slice(0, 5).map(([l]) => l);
+  const palette = [
+    (CFG.ramp || RAMP)[1] || '#1f8098',
+    (CFG.ramp || RAMP)[3] || '#3e9fb5',
+    (CFG.ramp || RAMP)[5] || '#5fb3c6',
+    '#e07a5f',
+    '#8a9a9e'
+  ];
+  const colorOf = (name) => {
+    const pubs = byAuthor.get(name) || [];
+    const labs = countBy(pubs, (p) => p.labs);
+    if (!labs.length) return '#8a9a9e';
+    const top = labs[0][0];
+    const k = labTotals.indexOf(top);
+    return k >= 0 ? palette[k] : '#8a9a9e';
+  };
+
+  const W = 1100, H = 700, cx = W / 2, cy = H / 2;
   const nodes = keep.map(([name, c], i) => ({
-    name, c,
-    x: cx + Math.cos((i / n) * Math.PI * 2) * 170,
-    y: cy + Math.sin((i / n) * Math.PI * 2) * 170
+    name, c, color: colorOf(name),
+    x: cx + Math.cos((i / n) * Math.PI * 2) * 300,
+    y: cy + Math.sin((i / n) * Math.PI * 2) * 300
   }));
 
   const links = [];
@@ -731,14 +779,14 @@ function buildNet(el, rows) {
   });
   const maxW = Math.max(1, ...links.map((l) => l.w));
 
-  for (let it = 0; it < 140; it++) {
-    const k = it / 140;
+  for (let it = 0; it < 200; it++) {
+    const k = it / 200;
     for (let i = 0; i < n; i++) {
       for (let j = i + 1; j < n; j++) {
         let dx = nodes[j].x - nodes[i].x, dy = nodes[j].y - nodes[i].y;
-        let d2 = dx * dx + dy * dy || 0.01;
+        const d2 = dx * dx + dy * dy || 0.01;
         const d = Math.sqrt(d2);
-        const f = 2600 / d2;
+        const f = 9000 / d2;
         dx /= d; dy /= d;
         nodes[i].x -= dx * f * (1 - k * 0.5); nodes[i].y -= dy * f * (1 - k * 0.5);
         nodes[j].x += dx * f * (1 - k * 0.5); nodes[j].y += dy * f * (1 - k * 0.5);
@@ -748,38 +796,56 @@ function buildNet(el, rows) {
       const A = nodes[l.a], B = nodes[l.b];
       let dx = B.x - A.x, dy = B.y - A.y;
       const d = Math.sqrt(dx * dx + dy * dy) || 1;
-      const f = (d - 62) * 0.022 * (0.4 + l.w / maxW);
+      const f = (d - 115) * 0.02 * (0.4 + l.w / maxW);
       dx = (dx / d) * f; dy = (dy / d) * f;
       A.x += dx; A.y += dy; B.x -= dx; B.y -= dy;
     });
     nodes.forEach((nd) => {
-      nd.x += (cx - nd.x) * 0.006; nd.y += (cy - nd.y) * 0.006;
-      nd.x = Math.max(34, Math.min(W - 34, nd.x));
-      nd.y = Math.max(24, Math.min(H - 24, nd.y));
+      nd.x += (cx - nd.x) * 0.004; nd.y += (cy - nd.y) * 0.004;
+      nd.x = Math.max(50, Math.min(W - 50, nd.x));
+      nd.y = Math.max(34, Math.min(H - 34, nd.y));
     });
   }
 
   const degree = new Array(n).fill(0);
   links.forEach((l) => { degree[l.a] += l.w; degree[l.b] += l.w; });
   const maxDeg = Math.max(1, ...degree);
-  const rad = (i) => 4 + (degree[i] / maxDeg) * 9;
+  const rad = (i) => 6 + (degree[i] / maxDeg) * 16;
 
   const lines = links.map((l) => `<line x1="${nodes[l.a].x.toFixed(1)}" y1="${nodes[l.a].y.toFixed(1)}"
       x2="${nodes[l.b].x.toFixed(1)}" y2="${nodes[l.b].y.toFixed(1)}"
-      stroke-width="${(0.5 + (l.w / maxW) * 2).toFixed(2)}" opacity="${(0.08 + (l.w / maxW) * 0.3).toFixed(2)}"></line>`).join('');
+      stroke-width="${(0.5 + (l.w / maxW) * 2.4).toFixed(2)}" opacity="${(0.1 + (l.w / maxW) * 0.28).toFixed(2)}"></line>`).join('');
 
-  const labelledIdx = [...degree.keys()].sort((a, b) => degree[b] - degree[a]).slice(0, 7);
-  const dots = nodes.map((nd, i) => `<g class="npt" data-tip="<b>${esc(nd.name)}</b> <span>· ${fmt(nd.c)} publication${nd.c > 1 ? 's' : ''}</span>">
-      <circle class="n" cx="${nd.x.toFixed(1)}" cy="${nd.y.toFixed(1)}" r="${rad(i).toFixed(1)}"></circle></g>`).join('');
+  const tipOf = (nd) => {
+    const pubs = (byAuthor.get(nd.name) || []).slice()
+      .sort((a, b) => String(b.year).localeCompare(String(a.year)));
+    const shown = pubs.slice(0, 8);
+    const labs = uniq(pubs.flatMap((p) => p.labs)).slice(0, 3);
+    return `<b>${esc(nd.name)}</b> <span>· ${fmt(nd.c)} publication${nd.c > 1 ? 's' : ''}</span>`
+      + (labs.length ? `<div class="tip-sub">${esc(labs.join(' · '))}</div>` : '')
+      + `<ul class="tip-links">${shown.map((p) => `<li><a href="https://hal.science/${esc(p.halId)}" target="_blank" rel="noopener">${esc(p.halId)}</a> · ${esc(p.year)} · ${esc(DOCTYPES[p.type] || p.type)}</li>`).join('')}</ul>`
+      + (pubs.length > shown.length ? `<div class="tip-sub">+ ${pubs.length - shown.length} autre${pubs.length - shown.length > 1 ? 's' : ''} publication${pubs.length - shown.length > 1 ? 's' : ''}</div>` : '');
+  };
+
+  const labelledIdx = [...degree.keys()].sort((a, b) => degree[b] - degree[a]).slice(0, 10);
+  const dots = nodes.map((nd, i) => `<g class="npt" data-tip="${esc(tipOf(nd))}">
+      <circle class="halo" cx="${nd.x.toFixed(1)}" cy="${nd.y.toFixed(1)}" r="${(rad(i) + 5).toFixed(1)}" style="fill:${nd.color}"></circle>
+      <circle class="n" cx="${nd.x.toFixed(1)}" cy="${nd.y.toFixed(1)}" r="${rad(i).toFixed(1)}" style="fill:${nd.color}"></circle></g>`).join('');
   const labels = labelledIdx.map((i) => {
     const nd = nodes[i];
-    const right = nd.x < W * 0.6;
-    const nm = nd.name.length > 20 ? nd.name.slice(0, 19) + '…' : nd.name;
-    return `<text class="netlab" x="${(nd.x + (right ? rad(i) + 5 : -rad(i) - 5)).toFixed(1)}" y="${(nd.y + 3.5).toFixed(1)}" text-anchor="${right ? 'start' : 'end'}">${esc(nm)}</text>`;
+    const right = nd.x < W * 0.62;
+    const nm = nd.name.length > 24 ? nd.name.slice(0, 23) + '…' : nd.name;
+    return `<text class="netlab" x="${(nd.x + (right ? rad(i) + 6 : -rad(i) - 6)).toFixed(1)}" y="${(nd.y + 3.5).toFixed(1)}" text-anchor="${right ? 'start' : 'end'}">${esc(nm)}</text>`;
   }).join('');
 
   el.innerHTML = `<svg class="net-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Réseau de co-signature">${lines}${dots}${labels}</svg>`;
-  $('netLede').innerHTML = `<b>${fmt(n)}</b> auteurs co-signataires, <b>${fmt(links.length)}</b> liens. Taille des cercles et épaisseur des liens proportionnelles au nombre de publications communes.`;
+
+  const legend = $('netLegend');
+  if (legend) {
+    legend.innerHTML = labTotals.map((l, i) => `<span><i style="background:${palette[i]}"></i>${esc(shortOrg(l))}</span>`).join('')
+      + '<span><i style="background:#8a9a9e"></i>autre laboratoire</span>';
+  }
+  $('netLede').innerHTML = `<b>${fmt(n)}</b> auteurs co-signataires, <b>${fmt(links.length)}</b> liens. La taille des cercles suit le nombre de co-signatures, la couleur le laboratoire dominant. Survolez un auteur pour la liste de ses publications, chaque identifiant HAL ouvre la notice.`;
 }
 
 /* ------------------------------------------------------------------ ui */
@@ -811,6 +877,11 @@ function bind() {
     const el = $(id);
     if (el) bindTips(el);
   });
+  const tipEl = $('tip');
+  if (tipEl) {
+    tipEl.addEventListener('pointerenter', tipKeep);
+    tipEl.addEventListener('pointerleave', tipHide);
+  }
   $('vOv').addEventListener('click', () => showView('ov'));
   $('vMap').addEventListener('click', () => showView('geo'));
   if (location.hash === '#carte') showView('geo');

@@ -203,3 +203,13 @@ Les pays sans barycentre connu (Maurice, par exemple) sont listés sous la carte
   `projects` (listes de chaînes par publication).
 - Un clic sur n'importe quel élément de graphique (année, type, organisme, laboratoire,
   ville, domaine, pays, mot-clé) applique ce filtre et ouvre la vue Données.
+
+## Réseau de co-signature (décembre 2026)
+
+- Carte en pleine largeur, 46 auteurs co-signataires, zone de dessin 1100 × 700.
+- Couleur de chaque cercle = laboratoire dominant de l'auteur (cinq premiers laboratoires
+  de la collection, plus « autre laboratoire »), avec légende sous le graphique.
+- Taille des cercles = nombre de co-signatures cumulées.
+- Au survol : nom, nombre de publications, laboratoires, et jusqu'à huit identifiants HAL
+  cliquables (`https://hal.science/<identifiant>`), suivis du reste à consulter.
+- L'infobulle reste ouverte quand on la survole, ce qui permet de cliquer les liens.
