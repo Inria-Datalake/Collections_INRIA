@@ -186,6 +186,7 @@ export MISTRAL_API_KEY_3="votre_cle_3"   # optionnel
 ## 👥 Auteur
 
 **Andréa NEBOT** — Data Analyst, INRIA
+**Kumar GUHA** — Coordinateur pôle Archives ouvertes (Inria.hal.sciences), INRIA
 
 Inria DataLake · Données issues de HAL (archives-ouvertes.fr)
 
