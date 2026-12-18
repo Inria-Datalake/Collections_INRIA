@@ -240,3 +240,13 @@ Commande, depuis `agroeconum-src/` :
 
 La carte « Villes des organismes » et la carte de France se masquent d'elles-mêmes si la
 source ne contient aucune ville (cas de l'Excel agrégé qui n'a plus de colonne adresse).
+
+## Sigles des institutions
+
+`ORG_SHORT` (dans `src/dash.js`) traduit les noms officiels en sigles pour le filtre
+Institution et la carte Institutions : INRAE, Inria, Cirad, CEA, Inserm, INSA Rennes,
+INSA Lyon, IRD, Cnam, CNES, Oniris, Grenoble INP, Toulouse INP, Lyon 1, Lyon 2, UBS,
+UPVD, EPITA, VetAgro Sup, Bordeaux Sciences Agro, ENSEIRB-MATMECA, CIHEAM-IAMM...
+Le nom complet reste dans l'infobulle du filtre. Une institution inconnue dont le nom
+dépasse 40 caractères et finit par un sigle entre parenthèses est réduite à ce sigle.
+Pour en ajouter une, une ligne dans `ORG_SHORT`.

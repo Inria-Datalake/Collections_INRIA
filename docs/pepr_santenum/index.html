@@ -926,12 +926,57 @@ function homeUrl() {
   return '/' + (parts.length ? parts.join('/') + '/' : '');
 }
 
-// si la source ne porte pas le niveau institution, Inria est ajouté depuis la
-// mention « Inria : oui » ; quand le niveau existe, il contient déjà Inria
+// noms officiels -> sigles usuels (filtres, graphiques, puces de filtre)
+const ORG_SHORT = {
+  "Institut National de Recherche pour l'Agriculture, l'Alimentation et l'Environnement": 'INRAE',
+  "Institut National de Recherche en Informatique et en Automatique": 'Inria',
+  "Centre de Coopération Internationale en Recherche Agronomique pour le Développement": 'Cirad',
+  "École Nationale Supérieure d'Électronique, Informatique et Radiocommunications de Bordeaux (ENSEIRB)": 'ENSEIRB-MATMECA',
+  "Institut National des Sciences Appliquées - Rennes": 'INSA Rennes',
+  "Institut National des Sciences Appliquées de Lyon": 'INSA Lyon',
+  "Commissariat à l'énergie atomique et aux énergies alternatives": 'CEA',
+  "Institut National de la Santé et de la Recherche Médicale": 'Inserm',
+  "VetAgro Sup - Institut national d'enseignement supérieur et de recherche en alimentation, santé animale, sciences agronomiques et de l'environnement": 'VetAgro Sup',
+  "Ecole Nationale Supérieure des Sciences Agronomiques de Bordeaux-Aquitaine": 'Bordeaux Sciences Agro',
+  "Institut polytechnique de Grenoble - Grenoble Institute of Technology": 'Grenoble INP',
+  "Ecole Pour l'Informatique et les Techniques Avancées": 'EPITA',
+  "Institut des sciences informatiques et de leurs interactions - CNRS Sciences informatiques": 'INS2I (CNRS)',
+  "Conservatoire National des Arts et Métiers [Cnam]": 'Cnam',
+  "Institut National de la Recherche Agronomique": 'INRA',
+  "Centre National d'Études Spatiales [Toulouse]": 'CNES',
+  "École nationale vétérinaire, agroalimentaire et de l'alimentation Nantes-Atlantique": 'Oniris',
+  "Centre International de Hautes Etudes Agronomiques Méditerranéennes - Institut Agronomique Méditerranéen de Montpellier": 'CIHEAM-IAMM',
+  "Mines Paris - PSL (École nationale supérieure des mines de Paris)": 'Mines Paris',
+  "Institut de Recherche pour le Développement": 'IRD',
+  "École normale supérieure - Rennes": 'ENS Rennes',
+  "Université Claude Bernard Lyon 1": 'Lyon 1',
+  "Université Lumière - Lyon 2": 'Lyon 2',
+  "Université de Bretagne Sud": 'UBS',
+  "Université de Perpignan Via Domitia": 'UPVD',
+  "Institut National Polytechnique (Toulouse)": 'Toulouse INP',
+  "École Centrale de Lyon": 'Centrale Lyon',
+  "Institut des Sciences de la Vigne et du Vin (ISVV)": 'ISVV',
+  "Université Nice Sophia Antipolis (1965 - 2019)": 'Nice Sophia Antipolis',
+  "Laboratoire d'Innovation Territorial Ouest Territoire d'Elevage": 'LIT Ouesterel',
+  "Institut Agro Rennes Angers": 'Institut Agro Rennes-Angers'
+};
+
+function instShort(name) {
+  const s = String(name == null ? '' : name).trim();
+  if (!s) return '';
+  if (ORG_SHORT[s]) return ORG_SHORT[s];
+  if (s.length > 40) {
+    const m = s.match(/\(([A-Za-z][A-Za-z0-9&-]{1,14})\)/);
+    if (m) return m[1];
+  }
+  return s;
+}
+
+// Inria est ramené à son sigle et ajouté depuis « Inria : oui » s'il manque
 function instList(r) {
-  const base = r.institutions || [];
-  if (base.length) return base;
-  return r.inria ? ['Inria'] : [];
+  const base = (r.institutions || []).map(instShort).filter(Boolean);
+  if (r.inria && base.indexOf('Inria') < 0) base.push('Inria');
+  return uniq(base);
 }
 
 function activeCount() {
@@ -964,12 +1009,18 @@ function buildFacets() {
   const authors = countBy(DATA, (r) => r.authorList);
 
   const insts = countBy(DATA, instList);
+  // nom officiel conservé pour l'infobulle du filtre
+  const instFull = new Map();
+  DATA.forEach((r) => (r.institutions || []).forEach((n) => {
+    const k = instShort(n);
+    if (k && !instFull.has(k)) instFull.set(k, n);
+  }));
   const cities = countBy(DATA, (r) => r.cities);
   const doms = countBy(DATA, (r) => uniq((r.domains || []).map(DOMAIN)).filter(Boolean));
 
   facet($('facetYears'), 'Année', 'years', years.map(([v, n]) => ({ v, n, label: v })), false);
   facet($('facetTypes'), 'Type de document', 'types', types.map(([v, n]) => ({ v, n, label: DOCTYPES[v] || v })), false);
-  facet($('facetOrgs'), 'Institution', 'institutions', insts.map(([v, n]) => ({ v, n, label: v })), true, 20);
+  facet($('facetOrgs'), 'Institution', 'institutions', insts.map(([v, n]) => ({ v, n, label: v, title: instFull.get(v) || v })), true, 20);
   facet($('facetLabs'), 'Laboratoire', 'labs', labs.map(([v, n]) => ({ v, n, label: v })), true);
   if (cities.length) facet($('facetCities'), 'Ville', 'cities', cities.map(([v, n]) => ({ v, n, label: v })), true, 20);
   facet($('facetDomains'), 'Domaine', 'domains', doms.map(([v, n]) => ({ v, n, label: v })), false);
@@ -1051,7 +1102,7 @@ function facet(el, name, key, items, searchable, limit) {
       ? pool.map((it) => `
         <button class="opt" type="button" data-v="${esc(it.v)}" aria-pressed="${state[key].has(it.v)}">
           <span class="box"><svg viewBox="0 0 10 10"><path d="M1.5 5.2l2.3 2.3 4.7-5"/></svg></span>
-          <span class="txt" title="${esc(it.label)}">${esc(it.label)}</span>
+          <span class="txt" title="${esc(it.title || it.label)}">${esc(it.label)}</span>
           <span class="n">${fmt(it.n)}</span>
         </button>`).join('')
       : '<div class="empty-note">Aucun résultat</div>';
@@ -1224,7 +1275,7 @@ function render() {
       'Signataires distincts, tous rôles confondus, sur le périmètre filtré.'],
     ['Laboratoires', fmt(flat('labs').size), 'entités',
       'Laboratoires distincts, d’après les acronymes AureHAL des entités de type laboratoire.'],
-    ['Institutions', fmt(flat('institutions').size), 'tutelles',
+    ['Institutions', fmt(new Set(rows.flatMap(instList)).size), 'tutelles',
       'Institutions et regroupements d’institutions, affiliations directes et parents.'],
     ['Villes', fmt(flat('cities').size), 'sites',
       'Villes déduites du code postal des adresses de laboratoires : les adresses étrangères ou incomplètes ne comptent pas.'],
