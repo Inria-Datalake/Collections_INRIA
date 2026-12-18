@@ -213,3 +213,30 @@ Les pays sans barycentre connu (Maurice, par exemple) sont listés sous la carte
 - Au survol : nom, nombre de publications, laboratoires, et jusqu'à huit identifiants HAL
   cliquables (`https://hal.science/<identifiant>`), suivis du reste à consulter.
 - L'infobulle reste ouverte quand on la survole, ce qui permet de cliquer les liens.
+
+## Trois niveaux d'affiliation (décembre 2026)
+
+La nouvelle extraction AureHAL fournit trois niveaux, plus les acronymes d'équipes :
+
+| Champ JSON | Colonne Excel | Usage |
+|---|---|---|
+| `institutions` | Institutions | filtre Institution, carte Institutions |
+| `labs` | Laboratoires | filtre Laboratoire, carte Laboratoires |
+| `teams` | Equipes de recherche | filtre Équipe, carte Équipes de recherche |
+| `teamAcronyms` | Acronymes équipes | information (colonne du tableau) |
+| `anr` | Projets ANR | filtre Projet ANR (masqué si vide) |
+| `european` | Projets Européens | conservé pour la suite |
+| `countries` | Code_Pays | carte du monde, filtre Pays (libellés français) |
+
+Les valeurs sont séparées par `;` (des virgules existent à l'intérieur des noms).
+
+`tools/xlsx_to_json.py` accepte les deux formats : l'export AureHAL brut (une ligne par
+publication x auteur x entité, avec `relations` : les parents sont remontés et les villes
+déduites de l'adresse) et l'Excel déjà agrégé du notebook.
+
+Commande, depuis `agroeconum-src/` :
+
+    python3 tools/xlsx_to_json.py ../mon_export.xlsx ../docs/agroeconum/data/publications.json
+
+La carte « Villes des organismes » et la carte de France se masquent d'elles-mêmes si la
+source ne contient aucune ville (cas de l'Excel agrégé qui n'a plus de colonne adresse).

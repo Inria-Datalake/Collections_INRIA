@@ -9,7 +9,10 @@ const TABLE_COLS = [
   ['year', 'Année'],
   ['type', 'Type de document'],
   ['authors', 'Auteurs'],
-  ['labs', 'Structures'],
+  ['institutions', 'Institutions'],
+  ['labs', 'Laboratoires'],
+  ['teams', 'Équipes de recherche'],
+  ['anr', 'Projets ANR'],
   ['city', 'Ville'],
   ['country', 'Pays'],
   ['domains', 'Domaines'],
@@ -30,7 +33,10 @@ function exportRows() {
 function cellValue(r, key) {
   if (key === 'type') return DOCTYPES[r.type] || r.type;
   if (key === 'authors') return r.authorList.join(', ');
+  if (key === 'institutions') return r.institutions.join(' · ');
   if (key === 'labs') return r.labs.join(' · ');
+  if (key === 'teams') return r.teams.join(' · ');
+  if (key === 'anr') return r.anr.join(' · ');
   if (key === 'city') return r.cities.join(' · ');
   if (key === 'country') return r.countries.map(COUNTRY).join(' · ');
   if (key === 'domains') return uniq(r.domains.map(DOMAIN)).filter(Boolean).join(' · ');
@@ -76,9 +82,8 @@ function renderTable() {
 }
 
 const CHIP_LABEL = {
-  years: 'Année', types: 'Type', orgs: 'Organisme', labs: 'Structure', cities: 'Ville',
-  domains: 'Domaine', pays: 'Pays', authors: 'Auteur', kw: 'Mot-clé',
-  projects: 'Projet ANR', teams: 'Équipe'
+  years: 'Année', types: 'Type', institutions: 'Institution', labs: 'Laboratoire', teams: 'Équipe', anr: 'Projet ANR', cities: 'Ville',
+  domains: 'Domaine', pays: 'Pays', authors: 'Auteur', kw: 'Mot-clé'
 };
 
 function chipText(k, v) {

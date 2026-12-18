@@ -105,25 +105,88 @@ def split_list(value, sep=";"):
     return [x.strip() for x in value.split(sep) if x.strip()]
 
 
-def main():
-    if len(sys.argv) < 3:
-        raise SystemExit(__doc__)
-    src, dst = sys.argv[1], sys.argv[2]
-    with_abstract = "--with-abstract" in sys.argv[3:]
+STRUCT_TYPES_INST = ("institution", "regroupinstitution")
+STRUCT_TYPES_LAB = ("department", "laboratory", "regrouplaboratory")
+INRIA_CENTRES = {
+    "419153", "104751", "34586", "2497", "1096051", "129671", "104752",
+    "118511", "454310", "1175218", "1225635", "1225627", "207728",
+}
 
-    df = pd.read_excel(src, sheet_name=0, dtype=str)
-    missing = {"halID", "year", "DocType", "author"} - set(df.columns)
-    if missing:
-        raise SystemExit(f"Colonnes manquantes : {', '.join(sorted(missing))}")
+
+def detect_schema(df):
+    cols = set(df.columns)
+    if "Identifiant Hal" in cols or "Institutions" in cols:
+        return "aggregated"
+    if {"halID", "id_Aurehal"} <= cols:
+        return "raw"
+    raise SystemExit("Schema inconnu, colonnes : " + ", ".join(map(str, df.columns)))
+
+
+def records_aggregated(df):
+    """Excel déjà agrégé (une ligne par publication, valeurs séparées par ';')."""
+    out = []
+    for _, row in df.iterrows():
+        g = lambda k: txt(row.get(k))
+        domains = []
+        for d in split_list(g("Domaines")):
+            r = ROOT(d)
+            if r and r not in domains:
+                domains.append(r)
+        codes = split_list(g("Code_Pays"))
+        names = split_list(g("Pays"))
+        out.append({
+            "halId": g("Identifiant Hal"),
+            "year": g("Année"),
+            "docType": g("Type de document") or "UNDEFINED",
+            "authors": split_list(g("Auteurs")),
+            "institutions": split_list(g("Institutions")),
+            "labs": split_list(g("Laboratoires")),
+            "teams": split_list(g("Equipes de recherche")),
+            "teamAcronyms": split_list(g("Acronymes équipes")),
+            "anr": split_list(g("Projets ANR")),
+            "european": split_list(g("Projets Européens")),
+            "cities": split_list(g("Villes")) or split_list(g("Ville")),
+            "countries": codes or names,
+            "countryNames": names,
+            "domains": domains,
+            "keywords": split_list(g("Mots-clés")),
+            "inria": g("Inria").strip().lower() == "inria",
+        })
+    return [r for r in out if r["halId"]]
+
+
+def records_raw(df):
+    """Export AureHAL brut : une ligne par publication x auteur x entité."""
+    structures, relations = {}, {}
+    for _, row in df.iterrows():
+        ids = [i for i in re.findall(r"\d+", txt(row.get("id_Aurehal")))]
+        for sid in ids:
+            structures[sid] = {
+                "type": txt(row.get("type")).lower(),
+                "name": txt(row.get("name")),
+                "acronym": txt(row.get("acronym")),
+                "country": txt(row.get("country")),
+            }
+            relations[sid] = re.findall(r"\d+", txt(row.get("relations")))
+
+    def with_parents(ids):
+        seen, stack = [], list(ids)
+        while stack:
+            sid = stack.pop(0)
+            if sid in seen:
+                continue
+            seen.append(sid)
+            stack.extend(relations.get(sid, []))
+        return seen
 
     out = []
     for hal_id, g in df.groupby("halID", sort=False):
-        year = next((v for v in g["year"] if isinstance(v, str) and v.strip()), "")
-        doc = next((v for v in g["DocType"] if isinstance(v, str) and v.strip()), "UNDEFINED")
+        year = next((v for v in g["year"] if txt(v)), "")
+        doc = next((v for v in g["DocType"] if txt(v)), "UNDEFINED")
 
         authors = []
         for a in g["author"]:
-            if isinstance(a, str) and a.strip() and a.strip() not in authors:
+            if txt(a) and a.strip() not in authors:
                 authors.append(a.strip())
 
         domains, keywords = [], []
@@ -137,57 +200,88 @@ def main():
                 if x not in keywords:
                     keywords.append(x)
 
-        labs, orgs, cities, countries = [], [], [], []
+        direct = []
+        for v in g["id_Aurehal"]:
+            for sid in re.findall(r"\d+", txt(v)):
+                if sid not in direct:
+                    direct.append(sid)
+
+        institutions, labs, teams, acronyms = [], [], [], []
+        cities, countries = [], []
+        for sid in with_parents(direct):
+            st = structures.get(sid)
+            if not st:
+                continue
+            kind = st["type"]
+            if kind in STRUCT_TYPES_INST and st["name"] and st["name"] not in institutions:
+                institutions.append(st["name"])
+            elif kind in STRUCT_TYPES_LAB and st["name"] and st["name"] not in labs:
+                labs.append(st["name"])
+            elif kind == "researchteam":
+                if st["name"] and st["name"] not in teams:
+                    teams.append(st["name"])
+                if st["acronym"] and st["acronym"] not in acronyms:
+                    acronyms.append(st["acronym"])
+            if st["country"] and st["country"] not in countries:
+                countries.append(st["country"])
+
         for _, row in g.iterrows():
-            kind = txt(row.get("type"))
-            label = txt(row.get("acronym")) or txt(row.get("name"))
-            if kind == "laboratory" and label and label not in labs:
-                labs.append(label)
-            if kind in ("institution", "regroupinstitution", "regrouplaboratory") and label and label not in orgs:
-                orgs.append(label)
             city = parse_city(row.get("address"))
             if city and city not in cities:
                 cities.append(city)
-            pays = txt(row.get("Nom_Pays"))
-            if pays and pays not in countries:
-                countries.append(pays)
 
-        centres = [c for c in dict.fromkeys(txt(v) for v in g["Centre"].tolist()) if c]
-        record = {
+        inria = bool((g["Inria"].astype(str).str.lower() == "oui").any())
+        if not inria:
+            inria = any(sid in INRIA_CENTRES for sid in with_parents(direct))
+
+        out.append({
             "halId": hal_id,
             "year": year,
             "docType": doc,
             "authors": authors,
+            "institutions": institutions,
             "labs": labs,
-            "orgs": orgs,
+            "teams": teams,
+            "teamAcronyms": acronyms,
+            "anr": [],
+            "european": [],
             "cities": cities,
             "countries": countries,
+            "countryNames": [],
             "domains": domains,
             "keywords": keywords,
-            "inria": bool((g["Inria"] == "oui").any()),
-            "centre": centres[0] if centres else "",
-        }
-        if with_abstract:
-            record["abstract"] = next((a for a in g["abstract"] if isinstance(a, str) and a.strip()), "")
-        out.append(record)
+            "inria": inria,
+        })
+    return out
+
+
+def main():
+    if len(sys.argv) < 3:
+        raise SystemExit(__doc__)
+    src, dst = sys.argv[1], sys.argv[2]
+
+    df = pd.read_excel(src, sheet_name=0, dtype=str).fillna("")
+    schema = detect_schema(df)
+    out = records_aggregated(df) if schema == "aggregated" else records_raw(df)
 
     with open(dst, "w", encoding="utf-8") as f:
         json.dump(out, f, ensure_ascii=False, separators=(",", ":"))
 
-    # date d'extraction affichée dans le pied de page du tableau de bord
     import datetime
-    dash = os.path.join(os.path.dirname(dst) or ".", "..", "dashboard.json")
+    dash = os.path.join(os.path.dirname(os.path.abspath(dst)), "..", "dashboard.json")
     with open(dash, "w", encoding="utf-8") as f:
         json.dump({"extracted": datetime.date.today().isoformat()}, f, ensure_ascii=False, indent=2)
         f.write("\n")
-    print(f"date d'extraction écrite dans {dash}")
 
-    n_lab = sum(1 for r in out if r["labs"])
-    n_city = sum(1 for r in out if r["cities"])
-    print(f"{len(out)} publications écrites dans {dst}")
-    print(f"  avec laboratoire : {n_lab} | avec ville : {n_city} | Inria : {sum(r['inria'] for r in out)}")
-    print(f"  auteurs distincts : {len({a for r in out for a in r['authors']})} | laboratoires : {len({l for r in out for l in r['labs']})}")
-    print(f"  pays : {len({c for r in out for c in r['countries']})} | villes : {len({c for r in out for c in r['cities']})}")
+    def nz(key):
+        return sum(1 for r in out if r.get(key))
+
+    print(f"schema : {schema}")
+    print(f"{len(out)} publications ecrites dans {dst}")
+    for key in ("authors", "institutions", "labs", "teams", "cities", "countries", "anr"):
+        print(f"  {key:14} : {nz(key):4} publications renseignees")
+    print(f"  Inria          : {sum(1 for r in out if r.get('inria'))}")
+    print(f"date d'extraction ecrite dans {dash}")
 
 
 if __name__ == "__main__":
